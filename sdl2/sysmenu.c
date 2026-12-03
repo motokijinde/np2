@@ -512,6 +512,16 @@ static void sys_cmd(MENUID id) {
 		case SID_CLOSE:
 			taskmng_exit();
 			break;
+
+		default:
+			if ((id >= MID_STATSAVE0) && (id <= MID_STATSAVE9)) {
+				np2_statsave(id - MID_STATSAVE0);
+			}
+			else if ((id >= MID_STATLOAD0) && (id <= MID_STATLOAD9)) {
+				np2_statload(id - MID_STATLOAD0);
+				scrndraw_redraw();
+			}
+			break;
 	}
 	sysmng_update(update);
 }
