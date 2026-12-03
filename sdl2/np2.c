@@ -116,12 +116,21 @@ static void getstatext(char *ext, int num) {
 	sprintf(ext, "s%02d", num);
 }
 
+// いったん np2sdl2.tmp に書いて、うまくいったときだけスロットのファイルと差し替える
+// （失敗しても前のセーブが消えないように）
 void np2_statsave(int num) {
 
 	char	ext[4];
+	char	path[MAX_PATH];
+	char	tmp[MAX_PATH];
 
 	getstatext(ext, num);
-	flagsave(ext);
+	getstatfilename(path, ext, sizeof(path));
+	getstatfilename(tmp, "tmp", sizeof(tmp));
+	if ((statsave_save(tmp) != STATFLAG_SUCCESS) || (rename(tmp, path) != 0)) {
+		file_delete(tmp);
+		menumbox("Couldn't save", "Status Save", MBOX_OK | MBOX_ICONSTOP);
+	}
 }
 
 void np2_statload(int num) {
