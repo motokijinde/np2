@@ -8,6 +8,7 @@
 #include	"mousemng.h"
 #include	"joymng.h"
 #include	"np2.h"
+#include	"scrndraw.h"
 
 
 	BOOL	task_avail;
@@ -159,6 +160,13 @@ void taskmng_rol(void) {
 		case SDL_CONTROLLERBUTTONUP:
 		case SDL_CONTROLLERAXISMOTION:
 			joymng_event(&e);
+			break;
+
+		case SDL_WINDOWEVENT:
+			/* 大きさが変わったら描き直す（止まっている画面だと、前の大きさの絵が引き伸ばされたまま残るので） */
+			if (e.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
+				scrndraw_redraw();
+			}
 			break;
 
 		case SDL_QUIT:
