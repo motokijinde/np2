@@ -153,6 +153,7 @@ int np2_main(int argc, char *argv[]) {
 	int		pos;
 	char	*p;
 	int		id;
+	char	path[MAX_PATH];
 
 	pos = 1;
 	while(pos < argc) {
@@ -199,9 +200,12 @@ int np2_main(int argc, char *argv[]) {
 	pccore_reset();
 
 	if (np2oscfg.resume) {
-		id = flagload(str_sav, str_resume, FALSE);
-		if (id == DID_CANCEL) {
-			goto np2main_err5;
+		getstatfilename(path, str_sav, sizeof(path));
+		if (file_attr(path) != -1) {		/* 保存ファイルがないとき（初めて使うときなど）は、普通に起動する */
+			id = flagload(str_sav, str_resume, FALSE);
+			if (id == DID_CANCEL) {
+				goto np2main_err5;
+			}
 		}
 	}
 
