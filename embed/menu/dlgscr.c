@@ -36,8 +36,10 @@ enum {
 	DID_GRCGSTR,
 	DID_REALPAL,
 	DID_REALPALSTR,
+	DID_SCANLINE,
 	DID_SCANPCT,
-	DID_SCANPCTSTR
+	DID_SCANPCTSTR,
+	DID_SMOOTH
 };
 
 static const OEMCHAR str_video[] = OEMTEXT("Video");
@@ -45,7 +47,9 @@ static const OEMCHAR str_lcd[] = OEMTEXT("Liquid Crystal Display");
 static const OEMCHAR str_lcdx[] = OEMTEXT("Reverse");
 static const OEMCHAR str_skipline[] = OEMTEXT("Use skipline revisions");
 static const OEMCHAR str_skiplght[] = OEMTEXT("Ratio");
-static const OEMCHAR str_scanpct[] = OEMTEXT("Scanlines");
+static const OEMCHAR str_shaders[] = OEMTEXT("Shaders");
+static const OEMCHAR str_scanline[] = OEMTEXT("Scanlines");
+static const OEMCHAR str_smooth[] = OEMTEXT("Smooth");
 
 static const OEMCHAR str_chip[] = OEMTEXT("Chip");
 static const OEMCHAR str_gdc[] = OEMTEXT("GDC");
@@ -161,13 +165,7 @@ static const MENUPRM res_scr1[] = {
 			{DLGTYPE_SLIDER,	DID_SKIPLIGHT,	MSS_BOTH | MENU_TABSTOP,
 				(void *)SLIDERPOS(0, 255),				 92, 110, 160,  11},
 			{DLGTYPE_RTEXT,		DID_LIGHTSTR,	0,
-				NULL,									264, 109,  26,  13},
-			{DLGTYPE_LTEXT,		DID_STATIC,		0,
-				str_scanpct,							 25, 136,  64,  13},
-			{DLGTYPE_SLIDER,	DID_SCANPCT,	MSS_BOTH | MENU_TABSTOP,
-				(void *)SLIDERPOS(0, 100),				 92, 137, 160,  11},
-			{DLGTYPE_RTEXT,		DID_SCANPCTSTR,	0,
-				NULL,									264, 136,  26,  13}};
+				NULL,									264, 109,  26,  13}};
 
 static const MENUPRM res_scr2[] = {
 			{DLGTYPE_FRAME,		DID_STATIC,		0,
@@ -220,6 +218,19 @@ static const MENUPRM res_scr3[] = {
 				(void *)SLIDERPOS(0, 64),				 86, 137, 130,  11},
 			{DLGTYPE_RTEXT,		DID_REALPALSTR,	0,
 				NULL,									234, 136,  28,  13}};
+
+/* Mac で表示するときの見た目（走査線・なめらか表示） */
+static const MENUPRM res_scr4[] = {
+			{DLGTYPE_CHECK,		DID_SCANLINE,	MENU_TABSTOP,
+				str_scanline,							 25,  40, 358,  13},
+			{DLGTYPE_LTEXT,		DID_STATIC,		0,
+				str_skiplght,							 46,  61,  40,  13},
+			{DLGTYPE_SLIDER,	DID_SCANPCT,	MSS_BOTH | MENU_TABSTOP,
+				(void *)SLIDERPOS(0, 100),				 92,  62, 160,  11},
+			{DLGTYPE_RTEXT,		DID_SCANPCTSTR,	0,
+				NULL,									264,  61,  26,  13},
+			{DLGTYPE_CHECK,		DID_SMOOTH,		MENU_TABSTOP,
+				str_smooth,								 25,  88, 358,  13}};
 #endif
 
 typedef struct {
@@ -234,6 +245,9 @@ static const TABLISTS tablist[] = {
 		{str_video,	res_scr1, NELEMENTS(res_scr1)},
 		{str_chip,	res_scr2, NELEMENTS(res_scr2)},
 		{str_timing,res_scr3, NELEMENTS(res_scr3)},
+#if !defined(SIZE_QVGA)
+		{str_shaders,res_scr4, NELEMENTS(res_scr4)},
+#endif
 };
 
 static void setpage(UINT page) {
@@ -273,8 +287,10 @@ const TABLISTS	*tl;
 	menudlg_setval(DID_SKIPLIGHT, np2cfg.skiplight);
 	setintstr(DID_LIGHTSTR, np2cfg.skiplight);
 #if !defined(SIZE_QVGA)
+	menudlg_setval(DID_SCANLINE, np2oscfg.SCANLINE & 1);
 	menudlg_setval(DID_SCANPCT, np2oscfg.SCANPCT);
 	setintstr(DID_SCANPCTSTR, np2oscfg.SCANPCT);
+	menudlg_setval(DID_SMOOTH, np2oscfg.SMOOTH & 1);
 #endif
 
 	if (!np2cfg.uPD72020) {
@@ -331,9 +347,19 @@ static void dlgupdate(void) {
 		renewal = TRUE;
 	}
 #if !defined(SIZE_QVGA)
+	val = menudlg_getval(DID_SCANLINE);
+	if (np2oscfg.SCANLINE != (UINT8)val) {
+		np2oscfg.SCANLINE = (UINT8)val;
+		renewal = TRUE;
+	}
 	val = menudlg_getval(DID_SCANPCT);
 	if (np2oscfg.SCANPCT != (UINT8)val) {
 		np2oscfg.SCANPCT = (UINT8)val;
+		renewal = TRUE;
+	}
+	val = menudlg_getval(DID_SMOOTH);
+	if (np2oscfg.SMOOTH != (UINT8)val) {
+		np2oscfg.SMOOTH = (UINT8)val;
 		renewal = TRUE;
 	}
 #endif

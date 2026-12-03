@@ -47,8 +47,6 @@ static const char str_leftrol[] = "Left Rotated";
 static const char str_rightrol[] = "Right Rotated";
 static const char str_dispsync[] = "Disp Vsync";
 static const char str_realpal[] = "Real Palettes";
-static const char str_scanline[] = "Scanlines";
-static const char str_smooth[] = "Smooth";
 static const char str_nowait[] = "No Wait";
 static const char str_autoframe[] = "Auto frame";
 static const char str_60fps[] = "Full frame";
@@ -230,8 +228,6 @@ static const MSYSITEM s_screen[] = {
 		{NULL,				NULL,		MID_STATIC,			MENU_SEPARATOR},
 		{str_dispsync,		NULL,		MID_DISPSYNC,		0},
 		{str_realpal,		NULL,		MID_RASTER,			0},
-		{str_scanline,		NULL,		MID_SCANLINE,		0},
-		{str_smooth,		NULL,		MID_SMOOTH,			0},
 		{str_nowait,		NULL,		MID_NOWAIT,			0},
 		{str_autoframe,		NULL,		MID_AUTOFPS,		0},
 		{str_60fps,			NULL,		MID_60FPS,			0},
