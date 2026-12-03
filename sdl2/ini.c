@@ -365,6 +365,10 @@ static const INITBL iniitem[] = {
 	{"PAD_map_", INITYPE_BYTEARG,	np2oscfg.PADMAP,		23},
 	{"PAD_stck", INITYPE_BYTEARG,	np2oscfg.PADSTICK,		2},
 	{"PAD_mspd", INITYPE_UINT8,		&np2oscfg.PADMSPD,		0},
+	{"s_scnlin", INITYPE_BOOL,		&np2oscfg.SCANLINE,		0},
+	{"s_smooth", INITYPE_BOOL,		&np2oscfg.SMOOTH,		0},
+	{"s_wscale", INITYPE_UINT8,		&np2oscfg.WINSCALE,		0},
+	{"s_scnpct", INITYPE_UINT8,		&np2oscfg.SCANPCT,		0},
 };
 
 #define	INIITEMS	(sizeof(iniitem) / sizeof(INITBL))

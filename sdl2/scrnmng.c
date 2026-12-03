@@ -6,11 +6,20 @@
 #include	"scrndraw.h"
 #include	"vramhdl.h"
 #include	"menubase.h"
+#include	"np2.h"
+#include	<math.h>
 
 static SDL_Window *s_sdlWindow;
 static SDL_Renderer *s_renderer;
 static SDL_Texture *s_texture;
 static SDL_Surface *s_surface;
+static SDL_Texture *s_scanline;		/* 走査線を重ねるための半透明の絵 */
+static int s_scanlineh;				/* s_scanline を作ったときの表示の高さ（実ピクセル） */
+static int s_scanlinepct;			/* s_scanline を作ったときの濃さ */
+static SDL_Texture *s_prescale;		/* なめらか表示のために、整数倍まで拡大した絵 */
+static int s_prew, s_preh;			/* s_prescale の大きさ */
+
+static void drawpicture(void);
 
 typedef struct {
 	BOOL		enable;
@@ -70,6 +79,11 @@ static BRESULT calcdrawrect(SDL_Surface *surface,
 }
 
 
+static int winscale(void) {
+
+	return((np2oscfg.WINSCALE >= 2) ? 2 : 1);
+}
+
 void scrnmng_initialize(void) {
 
 	scrnstat.width = 640;
@@ -99,9 +113,13 @@ BRESULT scrnmng_create(int width, int height) {
 		fprintf(stderr, "Error: SDL_Init: %s\n", SDL_GetError());
 		return(FAILURE);
 	}
-	s_sdlWindow = SDL_CreateWindow(app_name, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, width, height, 0);
+	s_sdlWindow = SDL_CreateWindow(app_name, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
+									width * winscale(), height * winscale(), SDL_WINDOW_ALLOW_HIGHDPI);
 	s_renderer = SDL_CreateRenderer(s_sdlWindow, -1, 0);
 	SDL_RenderSetLogicalSize(s_renderer, width, height);
+	scrnmng.width = width;
+	scrnmng.height = height;
+	scrnmng_fitscanline();
 	s_texture = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STATIC, width, height);
 	s_surface = SDL_CreateRGBSurface(SDL_SWSURFACE, width, height, 16, 0xf800, 0x07e0, 0x001f, 0);
 
@@ -303,8 +321,155 @@ const UINT8		*a;
 
 	SDL_UpdateTexture(s_texture, NULL, surface->pixels, surface->pitch);
 	SDL_RenderClear(s_renderer);
-	SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);
+	drawpicture();
 	SDL_RenderPresent(s_renderer);
+}
+
+// ウインドウを設定の倍率（x1・x2）の大きさにする
+void scrnmng_setwinscale(void) {
+
+	int		ww, wh;
+
+	if ((s_sdlWindow == NULL) || (scrnmng_isfullscreen())) {
+		return;
+	}
+	SDL_GetWindowSize(s_sdlWindow, &ww, &wh);
+	if ((ww == (scrnmng.width * winscale())) && (wh == (scrnmng.height * winscale()))) {
+		return;
+	}
+	SDL_SetWindowSize(s_sdlWindow, scrnmng.width * winscale(), scrnmng.height * winscale());
+	SDL_SetWindowPosition(s_sdlWindow, SDL_WINDOWPOS_CENTERED_DISPLAY(SDL_GetWindowDisplayIndex(s_sdlWindow)),
+									SDL_WINDOWPOS_CENTERED_DISPLAY(SDL_GetWindowDisplayIndex(s_sdlWindow)));
+}
+
+// 走査線がオンで、x1 だと線が見えないとき（Retina でない画面）は x2 にする
+void scrnmng_fitscanline(void) {
+
+	int		outw, outh;
+
+	if ((!np2oscfg.SCANLINE) || (scrnmng_isfullscreen()) || (winscale() >= 2)) {
+		return;
+	}
+	if (SDL_GetRendererOutputSize(s_renderer, &outw, &outh) != 0) {
+		return;
+	}
+	if (outh < (scrnmng.height * 2)) {
+		np2oscfg.WINSCALE = 2;
+		scrnmng_setwinscale();
+	}
+}
+
+// 縦横比を保って拡大したときの、画面の大きさ（実ピクセル）
+static BRESULT getviewsize(int *vw, int *vh) {
+
+	int		outw, outh;
+
+	if (SDL_GetRendererOutputSize(s_renderer, &outw, &outh) != 0) {
+		return(FAILURE);
+	}
+	if ((outw * scrnmng.height) < (outh * scrnmng.width)) {
+		*vw = outw;
+		*vh = (outw * scrnmng.height) / scrnmng.width;
+	}
+	else {
+		*vw = (outh * scrnmng.width) / scrnmng.height;
+		*vh = outh;
+	}
+	return(SUCCESS);
+}
+
+// PC-98 の画面を描く
+// Smooth がオンのときはシャープ・バイリニア：整数倍まではドットのまま拡大して、端数だけなめらかにする
+// 走査線もオンのときは、縦は混ぜずに横だけなめらかにする（走査線がにじまないように）
+static void drawpicture(void) {
+
+	int		vw, vh;
+	int		pw, ph;
+
+	if ((!np2oscfg.SMOOTH) || (getviewsize(&vw, &vh) != SUCCESS)) {
+		SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);
+		return;
+	}
+	pw = scrnmng.width * max(1, vw / scrnmng.width);
+	if (np2oscfg.SCANLINE) {
+		ph = vh;
+	}
+	else {
+		ph = scrnmng.height * max(1, vh / scrnmng.height);
+	}
+	if ((pw == vw) && (ph == vh)) {
+		SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);	/* ちょうど整数倍なら、ドットのままでよい */
+		return;
+	}
+	if ((s_prescale == NULL) || (s_prew != pw) || (s_preh != ph)) {
+		if (s_prescale) {
+			SDL_DestroyTexture(s_prescale);
+		}
+		s_prescale = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_ARGB8888,
+										SDL_TEXTUREACCESS_TARGET, pw, ph);
+		if (s_prescale == NULL) {
+			SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);
+			return;
+		}
+		SDL_SetTextureScaleMode(s_prescale, SDL_ScaleModeLinear);
+		s_prew = pw;
+		s_preh = ph;
+	}
+	SDL_SetRenderTarget(s_renderer, s_prescale);
+	SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);		/* ドットのまま整数倍に */
+	SDL_SetRenderTarget(s_renderer, NULL);
+	SDL_RenderCopy(s_renderer, s_prescale, NULL, NULL);		/* 端数だけなめらかに */
+}
+
+// 走査線の暗さの積分（1 ラインの中で、上 1/4 がいちばん明るく、下 3/4 がいちばん暗い波）
+static float scanlinearea(float t) {
+
+	return((t / 2.0f) - (sinf(2.0f * (float)M_PI * (t - 0.25f)) / (4.0f * (float)M_PI)));
+}
+
+// 走査線：表示されている実ピクセルの 1 行ずつに、その行がかかる部分の平均の暗さをつける
+// （ふんわりした明暗にして、2.7 倍のような半端な倍率でも線の太さのばらつきを目立たなくする）
+static void drawscanline(void) {
+
+	int		vw, vh;
+	int		y;
+	float	t0, t1, a;
+	UINT32	*pixels;
+	int		pitch;
+	int		pct;
+
+	pct = min(np2oscfg.SCANPCT, 100);
+	if ((pct == 0) || (getviewsize(&vw, &vh) != SUCCESS)) {
+		return;
+	}
+	if (vh < (scrnmng.height * 2)) {
+		return;			/* 2 倍より小さいと線を描く隙間がない */
+	}
+	if ((s_scanline == NULL) || (s_scanlineh != vh) || (s_scanlinepct != pct)) {
+		if (s_scanline) {
+			SDL_DestroyTexture(s_scanline);
+		}
+		s_scanline = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_ARGB8888,
+										SDL_TEXTUREACCESS_STREAMING, 1, vh);
+		if (s_scanline == NULL) {
+			return;
+		}
+		SDL_SetTextureBlendMode(s_scanline, SDL_BLENDMODE_BLEND);
+		SDL_SetTextureScaleMode(s_scanline, SDL_ScaleModeNearest);
+		if (SDL_LockTexture(s_scanline, NULL, (void **)&pixels, &pitch) != 0) {
+			return;
+		}
+		for (y = 0; y < vh; y++) {
+			t0 = ((float)y * scrnmng.height) / vh;
+			t1 = ((float)(y + 1) * scrnmng.height) / vh;
+			a = (scanlinearea(t1) - scanlinearea(t0)) / (t1 - t0);
+			*(UINT32 *)((UINT8 *)pixels + (y * pitch)) = ((UINT32)(a * pct * 255 / 100) & 0xff) << 24;
+		}
+		SDL_UnlockTexture(s_scanline);
+		s_scanlineh = vh;
+		s_scanlinepct = pct;
+	}
+	SDL_RenderCopy(s_renderer, s_scanline, NULL, NULL);
 }
 
 void scrnmng_surfunlock(const SCRNSURF *surf) {
@@ -320,7 +485,10 @@ void scrnmng_surfunlock(const SCRNSURF *surf) {
 
 				SDL_UpdateTexture(s_texture, NULL, surface->pixels, surface->pitch);
 				SDL_RenderClear(s_renderer);
-				SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);
+				drawpicture();
+				if (np2oscfg.SCANLINE) {
+					drawscanline();
+				}
 				SDL_RenderPresent(s_renderer);
 			}
 		}
@@ -359,6 +527,7 @@ smem_err:
 void scrnmng_leavemenu(void) {
 
 	VRAM_RELEASE(scrnmng.vram);
+	scrndraw_redraw();		/* メニューの表示中は走査線を描かないので、閉じたらすぐ描き直して走査線を戻す */
 }
 
 void scrnmng_menudraw(const RECT_T *rct) {
@@ -483,7 +652,7 @@ const UINT8		*q;
 
 	SDL_UpdateTexture(s_texture, NULL, surface->pixels, surface->pitch);
 	SDL_RenderClear(s_renderer);
-	SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);
+	drawpicture();
 	SDL_RenderPresent(s_renderer);
 }
 

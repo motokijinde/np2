@@ -1,6 +1,7 @@
 #include	"compiler.h"
 #include	"strres.h"
 #include	"scrnmng.h"
+#include	"np2.h"
 #include	"sysmng.h"
 #include	"pccore.h"
 #include	"iocore.h"
@@ -34,7 +35,9 @@ enum {
 	DID_GRCGWAIT,
 	DID_GRCGSTR,
 	DID_REALPAL,
-	DID_REALPALSTR
+	DID_REALPALSTR,
+	DID_SCANPCT,
+	DID_SCANPCTSTR
 };
 
 static const OEMCHAR str_video[] = OEMTEXT("Video");
@@ -42,6 +45,7 @@ static const OEMCHAR str_lcd[] = OEMTEXT("Liquid Crystal Display");
 static const OEMCHAR str_lcdx[] = OEMTEXT("Reverse");
 static const OEMCHAR str_skipline[] = OEMTEXT("Use skipline revisions");
 static const OEMCHAR str_skiplght[] = OEMTEXT("Ratio");
+static const OEMCHAR str_scanpct[] = OEMTEXT("Scanlines");
 
 static const OEMCHAR str_chip[] = OEMTEXT("Chip");
 static const OEMCHAR str_gdc[] = OEMTEXT("GDC");
@@ -157,7 +161,13 @@ static const MENUPRM res_scr1[] = {
 			{DLGTYPE_SLIDER,	DID_SKIPLIGHT,	MSS_BOTH | MENU_TABSTOP,
 				(void *)SLIDERPOS(0, 255),				 92, 110, 160,  11},
 			{DLGTYPE_RTEXT,		DID_LIGHTSTR,	0,
-				NULL,									264, 109,  26,  13}};
+				NULL,									264, 109,  26,  13},
+			{DLGTYPE_LTEXT,		DID_STATIC,		0,
+				str_scanpct,							 25, 136,  64,  13},
+			{DLGTYPE_SLIDER,	DID_SCANPCT,	MSS_BOTH | MENU_TABSTOP,
+				(void *)SLIDERPOS(0, 100),				 92, 137, 160,  11},
+			{DLGTYPE_RTEXT,		DID_SCANPCTSTR,	0,
+				NULL,									264, 136,  26,  13}};
 
 static const MENUPRM res_scr2[] = {
 			{DLGTYPE_FRAME,		DID_STATIC,		0,
@@ -262,6 +272,10 @@ const TABLISTS	*tl;
 	menudlg_setval(DID_SKIPLINE, np2cfg.skipline);
 	menudlg_setval(DID_SKIPLIGHT, np2cfg.skiplight);
 	setintstr(DID_LIGHTSTR, np2cfg.skiplight);
+#if !defined(SIZE_QVGA)
+	menudlg_setval(DID_SCANPCT, np2oscfg.SCANPCT);
+	setintstr(DID_SCANPCTSTR, np2oscfg.SCANPCT);
+#endif
 
 	if (!np2cfg.uPD72020) {
 		menudlg_setval(DID_GDC7220, TRUE);
@@ -316,6 +330,13 @@ static void dlgupdate(void) {
 		pal_makelcdpal();
 		renewal = TRUE;
 	}
+#if !defined(SIZE_QVGA)
+	val = menudlg_getval(DID_SCANPCT);
+	if (np2oscfg.SCANPCT != (UINT8)val) {
+		np2oscfg.SCANPCT = (UINT8)val;
+		renewal = TRUE;
+	}
+#endif
 	if (renewal) {
 		scrndraw_redraw();
 		update |= SYS_UPDATECFG;
@@ -395,6 +416,10 @@ int dlgscr_cmd(int msg, MENUID id, long param) {
 
 				case DID_SKIPLIGHT:
 					setintstr(DID_LIGHTSTR, menudlg_getval(DID_SKIPLIGHT));
+					break;
+
+				case DID_SCANPCT:
+					setintstr(DID_SCANPCTSTR, menudlg_getval(DID_SCANPCT));
 					break;
 
 				case DID_TRAMWAIT:

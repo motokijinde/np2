@@ -18,11 +18,15 @@ static const char str_remove[] = "Remove";
 static const char str_screen[] = "Screen";
 static const char str_window[] = "Window";
 static const char str_fullscrn[] = "FullScreen";
+static const char str_winx1[] = "Size x1";
+static const char str_winx2[] = "Size x2";
 static const char str_normal[] = "Normal";
 static const char str_leftrol[] = "Left Rotated";
 static const char str_rightrol[] = "Right Rotated";
 static const char str_dispsync[] = "Disp Vsync";
 static const char str_realpal[] = "Real Palettes";
+static const char str_scanline[] = "Scanlines";
+static const char str_smooth[] = "Smooth";
 static const char str_nowait[] = "No Wait";
 static const char str_autoframe[] = "Auto frame";
 static const char str_60fps[] = "Full frame";
@@ -172,12 +176,17 @@ static const MSYSITEM s_screen[] = {
 		{str_window,		NULL,		MID_WINDOW,			0},
 		{str_fullscrn,		NULL,		MID_FULLSCREEN,		0},
 		{NULL,				NULL,		MID_STATIC,			MENU_SEPARATOR},
+		{str_winx1,			NULL,		MID_WINX1,			0},
+		{str_winx2,			NULL,		MID_WINX2,			0},
+		{NULL,				NULL,		MID_STATIC,			MENU_SEPARATOR},
 		{str_normal,		NULL,		MID_ROLNORMAL,		MENU_GRAY},
 		{str_leftrol,		NULL,		MID_ROLLEFT,		MENU_GRAY},
 		{str_rightrol,		NULL,		MID_ROLRIGHT,		MENU_GRAY},
 		{NULL,				NULL,		MID_STATIC,			MENU_SEPARATOR},
 		{str_dispsync,		NULL,		MID_DISPSYNC,		0},
 		{str_realpal,		NULL,		MID_RASTER,			0},
+		{str_scanline,		NULL,		MID_SCANLINE,		0},
+		{str_smooth,		NULL,		MID_SMOOTH,			0},
 		{str_nowait,		NULL,		MID_NOWAIT,			0},
 		{str_autoframe,		NULL,		MID_AUTOFPS,		0},
 		{str_60fps,			NULL,		MID_60FPS,			0},
