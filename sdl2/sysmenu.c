@@ -3,6 +3,7 @@
 #include	"np2.h"
 #include	"fontmng.h"
 #include	"scrnmng.h"
+#include	"scrndraw.h"
 #include	"sysmng.h"
 #include	"taskmng.h"
 #include	"sdlkbd.h"
@@ -147,10 +148,20 @@ static void sys_cmd(MENUID id) {
 #endif
 		case MID_WINDOW:
 			scrnmng_setfullscreen(FALSE);
+			scrnmng_setwinscale();		/* フルスクリーン中に倍率を変えたとき用 */
 			break;
 
 		case MID_FULLSCREEN:
 			scrnmng_setfullscreen(TRUE);
+			break;
+
+		case MID_WINX1:
+		case MID_WINX2:
+			np2oscfg.WINSCALE = (id == MID_WINX2) ? 2 : 1;
+			scrnmng_setwinscale();
+			scrnmng_fitscanline();
+			scrndraw_redraw();
+			update |= SYS_UPDATECFG;
 			break;
 
 		case MID_DISPSYNC:
@@ -160,6 +171,19 @@ static void sys_cmd(MENUID id) {
 
 		case MID_RASTER:
 			np2cfg.RASTER ^= 1;
+			update |= SYS_UPDATECFG;
+			break;
+
+		case MID_SCANLINE:
+			np2oscfg.SCANLINE ^= 1;
+			scrnmng_fitscanline();
+			scrndraw_redraw();
+			update |= SYS_UPDATECFG;
+			break;
+
+		case MID_SMOOTH:
+			np2oscfg.SMOOTH ^= 1;
+			scrndraw_redraw();
 			update |= SYS_UPDATECFG;
 			break;
 
@@ -523,8 +547,12 @@ BRESULT sysmenu_menuopen(UINT menutype, int x, int y) {
 
 	menusys_setcheck(MID_WINDOW, !scrnmng_isfullscreen());
 	menusys_setcheck(MID_FULLSCREEN, scrnmng_isfullscreen());
+	menusys_setcheck(MID_WINX1, (np2oscfg.WINSCALE < 2));
+	menusys_setcheck(MID_WINX2, (np2oscfg.WINSCALE >= 2));
 	menusys_setcheck(MID_DISPSYNC, (np2cfg.DISPSYNC & 1));
 	menusys_setcheck(MID_RASTER, (np2cfg.RASTER & 1));
+	menusys_setcheck(MID_SCANLINE, (np2oscfg.SCANLINE & 1));
+	menusys_setcheck(MID_SMOOTH, (np2oscfg.SMOOTH & 1));
 	menusys_setcheck(MID_NOWAIT, (np2oscfg.NOWAIT & 1));
 	b = np2oscfg.DRAW_SKIP;
 	menusys_setcheck(MID_AUTOFPS, (b == 0));

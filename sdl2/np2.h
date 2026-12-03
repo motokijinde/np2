@@ -9,6 +9,10 @@ typedef struct {
 	UINT8	PADMAP[23];		/* JOYMNG_SLOTS */
 	UINT8	PADSTICK[2];	/* 左右スティックの動き（JOYSTICK_*） */
 	UINT8	PADMSPD;		/* スティックで動かすマウスの速さ 1〜20 */
+	UINT8	SCANLINE;		/* 走査線フィルター */
+	UINT8	SMOOTH;			/* 拡大したときになめらかにする */
+	UINT8	WINSCALE;		/* ウインドウの倍率 1〜2 */
+	UINT8	SCANPCT;		/* 走査線の濃さ 0〜100 */
 } NP2OSCFG;
 
 

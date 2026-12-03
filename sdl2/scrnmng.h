@@ -22,6 +22,8 @@ void scrnmng_surfunlock(const SCRNSURF *surf);
 
 BOOL scrnmng_isfullscreen(void);
 void scrnmng_setfullscreen(BOOL fullscreen);
+void scrnmng_fitscanline(void);
+void scrnmng_setwinscale(void);
 #define	scrnmng_haveextend()	(0)
 #define	scrnmng_getbpp()		(16)
 #define	scrnmng_allflash()		
