@@ -278,7 +278,7 @@ np2 のメニューは、Mac のメニューバーではなく、エミュレー
 | `sdl2/fontmng.c` | 日本語の文字をフォント ROM から表示する処理 |
 | `sdl2/scrnmng.h`、`scrnmng.c` | ウインドウ表示とフルスクリーン表示の切り替え |
 | `sdl2/sysmenu.c`、`sysmenu.res`、`sysmenu.str` | メニューの追加と、使えなかった項目を使えるようにする変更 |
-| `sdl2/taskmng.c` | マウス・ゲームパッド・F12 キーのイベント処理 |
+| `sdl2/taskmng.c` | マウス・ゲームパッド・F12 キー・ウインドウのイベント処理 |
 | `sdl2/np2.h`、`np2.c`、`ini.c` | ゲームパッドの設定項目と、その初期値・保存 |
 | `sound/sndcsec.h`、`sndcsec.c` | 新しい SDL2 でビルドできるようにする修正 |
 
