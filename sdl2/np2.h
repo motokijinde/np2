@@ -31,3 +31,5 @@ enum {
 extern	NP2OSCFG	np2oscfg;
 
 extern int np2_main(int argc, char *argv[]);
+extern void np2_statsave(int num);
+extern void np2_statload(int num);

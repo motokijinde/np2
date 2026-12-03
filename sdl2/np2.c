@@ -110,6 +110,28 @@ static int flagload(const char *ext, const char *title, BOOL force) {
 	return(id);
 }
 
+// ステートセーブ（メニューの Stat から使う。ファイル名は .s00〜.s09）
+static void getstatext(char *ext, int num) {
+
+	sprintf(ext, "s%02d", num);
+}
+
+void np2_statsave(int num) {
+
+	char	ext[4];
+
+	getstatext(ext, num);
+	flagsave(ext);
+}
+
+void np2_statload(int num) {
+
+	char	ext[4];
+
+	getstatext(ext, num);
+	flagload(ext, "Status Load", TRUE);
+}
+
 
 // ---- proc
 

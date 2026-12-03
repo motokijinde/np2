@@ -6,6 +6,28 @@ static const char str_newdisk[] = "NewDisk...";
 static const char str_font[] = "Font...";
 static const char str_exit[] = "Exit";
 
+static const char str_stat[] = "Stat";
+static const char str_statsave0[] = "Save 0";
+static const char str_statsave1[] = "Save 1";
+static const char str_statsave2[] = "Save 2";
+static const char str_statsave3[] = "Save 3";
+static const char str_statsave4[] = "Save 4";
+static const char str_statsave5[] = "Save 5";
+static const char str_statsave6[] = "Save 6";
+static const char str_statsave7[] = "Save 7";
+static const char str_statsave8[] = "Save 8";
+static const char str_statsave9[] = "Save 9";
+static const char str_statload0[] = "Load 0";
+static const char str_statload1[] = "Load 1";
+static const char str_statload2[] = "Load 2";
+static const char str_statload3[] = "Load 3";
+static const char str_statload4[] = "Load 4";
+static const char str_statload5[] = "Load 5";
+static const char str_statload6[] = "Load 6";
+static const char str_statload7[] = "Load 7";
+static const char str_statload8[] = "Load 8";
+static const char str_statload9[] = "Load 9";
+
 static const char str_fdd1[] = "FDD1";
 static const char str_fdd2[] = "FDD2";
 static const char str_harddisk[] = "HDD";
@@ -111,6 +133,29 @@ static const MSYSITEM s_emu[] = {
 		{str_font,			NULL,		MID_CHANGEFONT,		MENU_GRAY},
 		{NULL,				NULL,		MID_STATIC,			MENU_SEPARATOR},
 		{str_exit,			NULL,		MID_EXIT,			MENU_DELETED}};
+
+static const MSYSITEM s_stat[] = {
+		{str_statsave0,		NULL,		MID_STATSAVE0 + 0,	0},
+		{str_statsave1,		NULL,		MID_STATSAVE0 + 1,	0},
+		{str_statsave2,		NULL,		MID_STATSAVE0 + 2,	0},
+		{str_statsave3,		NULL,		MID_STATSAVE0 + 3,	0},
+		{str_statsave4,		NULL,		MID_STATSAVE0 + 4,	0},
+		{str_statsave5,		NULL,		MID_STATSAVE0 + 5,	0},
+		{str_statsave6,		NULL,		MID_STATSAVE0 + 6,	0},
+		{str_statsave7,		NULL,		MID_STATSAVE0 + 7,	0},
+		{str_statsave8,		NULL,		MID_STATSAVE0 + 8,	0},
+		{str_statsave9,		NULL,		MID_STATSAVE0 + 9,	0},
+		{NULL,				NULL,		MID_STATIC,			MENU_SEPARATOR},
+		{str_statload0,		NULL,		MID_STATLOAD0 + 0,	0},
+		{str_statload1,		NULL,		MID_STATLOAD0 + 1,	0},
+		{str_statload2,		NULL,		MID_STATLOAD0 + 2,	0},
+		{str_statload3,		NULL,		MID_STATLOAD0 + 3,	0},
+		{str_statload4,		NULL,		MID_STATLOAD0 + 4,	0},
+		{str_statload5,		NULL,		MID_STATLOAD0 + 5,	0},
+		{str_statload6,		NULL,		MID_STATLOAD0 + 6,	0},
+		{str_statload7,		NULL,		MID_STATLOAD0 + 7,	0},
+		{str_statload8,		NULL,		MID_STATLOAD0 + 8,	0},
+		{str_statload9,		NULL,		MID_STATLOAD0 + 9,	MENU_DELETED}};
 
 static const MSYSITEM s_fdd1[] = {
 		{str_open,			NULL,		MID_FDD1OPEN,		0},
@@ -277,6 +322,7 @@ static const MSYSITEM s_other[] = {
 
 static const MSYSITEM s_main[] = {
 		{str_emulate,		s_emu,		MID_STATIC,			0},
+		{str_stat,			s_stat,		MID_STATIC,			0},
 		{str_fdd1,			s_fdd1,		MID_STATIC,			0},
 		{str_fdd2,			s_fdd2,		MID_STATIC,			0},
 		{str_harddisk,		s_hdd,		MID_STATIC,			0},
