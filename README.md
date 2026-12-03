@@ -12,6 +12,7 @@ NEC の PC-9800 シリーズ（PC-9801 など）のエミュレーター「Neko 
 | 項目 | 内容 |
 |---|---|
 | 元にしたソース | np2 公式 SVN のタグ `VER_0_86` |
+| この改変版のバージョン | 0.86-applesilicon-0.02（最後の数字は、この改変版を公開するたびに増やします。最初に公開した `v0.86-applesilicon` を 0.01 とします） |
 | 対応 OS | 配布しているアプリは macOS 26（Tahoe）以降 |
 | 対応 CPU | Apple シリコン（M1 以降） |
 | 動作を確認した環境 | Apple シリコンの Mac |
@@ -329,7 +330,9 @@ np2 のメニューは、Mac のメニューバーではなく、エミュレー
 | `sdl2/taskmng.c` | マウス・ゲームパッド・F12 キー・ウインドウのイベント処理 |
 | `sdl2/np2.h`、`np2.c`、`ini.c` | ゲームパッド・走査線・なめらか表示・ウインドウの倍率の設定項目と、その初期値・保存。ステートセーブの保存・読み込み、Resume で保存ファイルがないときの起動 |
 | `embed/menu/dlgscr.c` | 「Screen option...」の「Video」タブに走査線の濃さを追加 |
-| `sdl2/MacOSX/np2sdl2/np2sdl2-Info.plist` | Retina ディスプレイで実際の解像度で描くための設定 |
+| `sdl2/MacOSX/np2sdl2/np2sdl2-Info.plist` | Retina ディスプレイで実際の解像度で描くための設定と、この改変版のバージョン |
+| `np2ver.h` | この改変版の番号（About 画面に表示） |
+| `embed/menu/dlgabout.h`、`dlgabout.c` | 改変版の番号が入るように About 画面を広げる |
 | `sound/sndcsec.h`、`sndcsec.c` | 新しい SDL2 でビルドできるようにする修正 |
 
 ## ライセンスと著作権

@@ -6,7 +6,7 @@ enum {
 };
 #else
 enum {
-	DLGABOUT_WIDTH	= 342,
+	DLGABOUT_WIDTH	= 382,
 	DLGABOUT_HEIGHT	= 58
 };
 #endif

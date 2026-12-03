@@ -27,9 +27,9 @@ static const MENUPRM res_about[] = {
 			{DLGTYPE_ICON,		DID_ICON,		0,
 				(void *)MICON_NP2,						 14,  12,  32,  32},
 			{DLGTYPE_LTEXT,		DID_VER,		0,
-				NULL,									 64,  24, 180,  13},
+				NULL,									 64,  24, 220,  13},
 			{DLGTYPE_BUTTON,	DID_OK,			MENU_TABSTOP,
-				mstr_ok,								258,  12,  70,  21}};
+				mstr_ok,								298,  12,  70,  21}};
 #endif
 
 
