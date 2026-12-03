@@ -159,7 +159,6 @@ static void sys_cmd(MENUID id) {
 		case MID_WINX2:
 			np2oscfg.WINSCALE = (id == MID_WINX2) ? 2 : 1;
 			scrnmng_setwinscale();
-			scrnmng_fitscanline();
 			scrndraw_redraw();
 			update |= SYS_UPDATECFG;
 			break;
@@ -171,19 +170,6 @@ static void sys_cmd(MENUID id) {
 
 		case MID_RASTER:
 			np2cfg.RASTER ^= 1;
-			update |= SYS_UPDATECFG;
-			break;
-
-		case MID_SCANLINE:
-			np2oscfg.SCANLINE ^= 1;
-			scrnmng_fitscanline();
-			scrndraw_redraw();
-			update |= SYS_UPDATECFG;
-			break;
-
-		case MID_SMOOTH:
-			np2oscfg.SMOOTH ^= 1;
-			scrndraw_redraw();
 			update |= SYS_UPDATECFG;
 			break;
 
@@ -561,8 +547,6 @@ BRESULT sysmenu_menuopen(UINT menutype, int x, int y) {
 	menusys_setcheck(MID_WINX2, (np2oscfg.WINSCALE >= 2));
 	menusys_setcheck(MID_DISPSYNC, (np2cfg.DISPSYNC & 1));
 	menusys_setcheck(MID_RASTER, (np2cfg.RASTER & 1));
-	menusys_setcheck(MID_SCANLINE, (np2oscfg.SCANLINE & 1));
-	menusys_setcheck(MID_SMOOTH, (np2oscfg.SMOOTH & 1));
 	menusys_setcheck(MID_NOWAIT, (np2oscfg.NOWAIT & 1));
 	b = np2oscfg.DRAW_SKIP;
 	menusys_setcheck(MID_AUTOFPS, (b == 0));

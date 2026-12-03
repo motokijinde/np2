@@ -19,8 +19,6 @@ static int s_scanlinepct;			/* s_scanline を作ったときの濃さ */
 static SDL_Texture *s_prescale;		/* なめらか表示のために、整数倍まで拡大した絵 */
 static int s_prew, s_preh;			/* s_prescale の大きさ */
 
-static void drawpicture(void);
-
 typedef struct {
 	BOOL		enable;
 	int			width;
@@ -119,7 +117,6 @@ BRESULT scrnmng_create(int width, int height) {
 	SDL_RenderSetLogicalSize(s_renderer, width, height);
 	scrnmng.width = width;
 	scrnmng.height = height;
-	scrnmng_fitscanline();
 	s_texture = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STATIC, width, height);
 	s_surface = SDL_CreateRGBSurface(SDL_SWSURFACE, width, height, 16, 0xf800, 0x07e0, 0x001f, 0);
 
@@ -321,7 +318,7 @@ const UINT8		*a;
 
 	SDL_UpdateTexture(s_texture, NULL, surface->pixels, surface->pitch);
 	SDL_RenderClear(s_renderer);
-	drawpicture();
+	SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);	/* メニューの表示中は、走査線と同じく Smooth もかけない（文字をくっきり見せる） */
 	SDL_RenderPresent(s_renderer);
 }
 
@@ -340,23 +337,6 @@ void scrnmng_setwinscale(void) {
 	SDL_SetWindowSize(s_sdlWindow, scrnmng.width * winscale(), scrnmng.height * winscale());
 	SDL_SetWindowPosition(s_sdlWindow, SDL_WINDOWPOS_CENTERED_DISPLAY(SDL_GetWindowDisplayIndex(s_sdlWindow)),
 									SDL_WINDOWPOS_CENTERED_DISPLAY(SDL_GetWindowDisplayIndex(s_sdlWindow)));
-}
-
-// 走査線がオンで、x1 だと線が見えないとき（Retina でない画面）は x2 にする
-void scrnmng_fitscanline(void) {
-
-	int		outw, outh;
-
-	if ((!np2oscfg.SCANLINE) || (scrnmng_isfullscreen()) || (winscale() >= 2)) {
-		return;
-	}
-	if (SDL_GetRendererOutputSize(s_renderer, &outw, &outh) != 0) {
-		return;
-	}
-	if (outh < (scrnmng.height * 2)) {
-		np2oscfg.WINSCALE = 2;
-		scrnmng_setwinscale();
-	}
 }
 
 // 縦横比を保って拡大したときの、画面の大きさ（実ピクセル）
@@ -378,9 +358,15 @@ static BRESULT getviewsize(int *vw, int *vh) {
 	return(SUCCESS);
 }
 
+// 走査線を実際に描くか（オンでも、濃さが 0 か、2 倍より小さい表示なら描かない）
+static BOOL isscanlinevisible(int vh) {
+
+	return((np2oscfg.SCANLINE) && (np2oscfg.SCANPCT > 0) && (vh >= (scrnmng.height * 2)));
+}
+
 // PC-98 の画面を描く
 // Smooth がオンのときはシャープ・バイリニア：整数倍まではドットのまま拡大して、端数だけなめらかにする
-// 走査線もオンのときは、縦は混ぜずに横だけなめらかにする（走査線がにじまないように）
+// 走査線を描くときは、縦は混ぜずに横だけなめらかにする（走査線がにじまないように）
 static void drawpicture(void) {
 
 	int		vw, vh;
@@ -391,7 +377,7 @@ static void drawpicture(void) {
 		return;
 	}
 	pw = scrnmng.width * max(1, vw / scrnmng.width);
-	if (np2oscfg.SCANLINE) {
+	if (isscanlinevisible(vh)) {
 		ph = vh;
 	}
 	else {
@@ -439,11 +425,8 @@ static void drawscanline(void) {
 	int		pct;
 
 	pct = min(np2oscfg.SCANPCT, 100);
-	if ((pct == 0) || (getviewsize(&vw, &vh) != SUCCESS)) {
+	if ((getviewsize(&vw, &vh) != SUCCESS) || (!isscanlinevisible(vh))) {
 		return;
-	}
-	if (vh < (scrnmng.height * 2)) {
-		return;			/* 2 倍より小さいと線を描く隙間がない */
 	}
 	if ((s_scanline == NULL) || (s_scanlineh != vh) || (s_scanlinepct != pct)) {
 		if (s_scanline) {
@@ -652,7 +635,7 @@ const UINT8		*q;
 
 	SDL_UpdateTexture(s_texture, NULL, surface->pixels, surface->pitch);
 	SDL_RenderClear(s_renderer);
-	drawpicture();
+	SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);	/* メニューの表示中は、走査線と同じく Smooth もかけない（文字をくっきり見せる） */
 	SDL_RenderPresent(s_renderer);
 }
 
