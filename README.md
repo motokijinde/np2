@@ -88,6 +88,8 @@ The np2 folder should look like this:
 np2 folder/
 ├── np2sdl2.app
 ├── bios.rom     ← BIOS (optional)
+├── sound.rom    ← sound board ROM (optional)
+├── 2608_bd.wav  ← rhythm sound file (also 2608_sd, 2608_top, 2608_hh, 2608_tom, 2608_rim)
 ├── FONT.ROM     ← font file
 └── np2.cfg      ← settings file (created automatically when you quit np2)
 ```
@@ -105,7 +107,7 @@ After that, you can open it with a normal double-click.
 
 ## About ROM files
 
-This section describes the ROM files (the BIOS and the font file).
+This section describes the ROM files (the BIOS, the sound board ROM and the font file) and the rhythm sound files.
 
 > [!IMPORTANT]
 > ROM files are not included. Please use ROMs dumped from your own PC-9801.
@@ -115,6 +117,48 @@ This section describes the ROM files (the BIOS and the font file).
 np2 has built-in code that emulates the PC-98 BIOS, so it works without `bios.rom`. With `bios.rom`, it behaves more like real hardware.
 
 `itf.rom` is not used.
+
+### The sound board ROM (`sound.rom`) is optional
+
+np2 looks for the sound board ROM in the following order, depending on the board selected in "Device" → "SoundBoard".
+
+1. The file named after the board (see the table below)
+2. `sound.rom`
+
+| Board | File checked first |
+|---|---|
+| PC-9801-14 | `sound14.rom` |
+| PC-9801-26K, Sound Orchestra, Sound Orchestra-V | `sound26.rom` |
+| PC-9801-86, PC-9801-26K + 86, PC-9801-86 + ADPCM | `sound86.rom` |
+| PC-9801-118 | `sound118.rom` |
+| Speak board, Spark board | `soundSPB.rom` |
+
+If neither file exists, np2 fills in a minimal substitute, so it still works.
+
+### Rhythm sound files (`2608_*.wav`)
+
+Boards such as the PC-9801-86 have a rhythm sound source (drum sounds such as bass drum and snare). np2 loads these sounds from the following six WAV files.
+
+| File | Sound |
+|---|---|
+| `2608_bd.wav` | Bass drum |
+| `2608_sd.wav` | Snare drum |
+| `2608_top.wav` | Cymbal |
+| `2608_hh.wav` | Hi-hat |
+| `2608_tom.wav` | Tom |
+| `2608_rim.wav` | Rim shot |
+
+A sound whose file is missing will not play. In games that use the rhythm sound source, the drums will be missing.
+
+The boards with a rhythm sound source are PC-9801-86, PC-9801-26K + 86, PC-9801-86 + ADPCM, PC-9801-118, Speak board and Spark board in "Device" → "SoundBoard". The default is PC-9801-86.
+
+### Where to put the ROM files and rhythm sound files
+
+np2 looks for the BIOS, the sound board ROM and the rhythm sound files in the np2 folder. To keep them in a different folder, set `biospath=` in `np2.cfg` to that folder.
+
+`biospath=` does not apply to font files. Even if you set `biospath=`, np2 looks for font files in the np2 folder. To use a font file in a different folder, set `fontfile=` in `np2.cfg` to that file.
+
+If you put all the files in the np2 folder, you don't need to edit `np2.cfg`.
 
 ### Font file (`FONT.ROM`, `FONT.BMP`, `font.tmp`)
 
