@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>操作 | np2sdl2</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.png">
+</head>
+<body>
+<div class="wrap">
+
+<header class="top pixel">
+  <img src="../icon.png" alt="">
+  <div>
+    <a class="name" href="index.html">np2sdl2</a>
+    <p class="tagline">ポケットに PC-98 を！✨</p>
+  </div>
+  <a class="btn switch" href="../controls.html" lang="en">English</a>
+</header>
+
+<nav class="menu"><a href="index.html">ホーム</a><a href="start.html">はじめかた</a><a href="controls.html" class="here">操作</a><a href="features.html">セーブとレジューム</a><a href="faq.html">よくある質問</a><a href="contact.html">お問い合わせ</a><a href="privacy.html">プライバシー</a></nav>
+
+<main>
+<h1 class="page">🎮 操作</h1>
+
+<div class="card pixel c-pink"><h2>👆 タッチのモード</h2>
+<p>右上の 3 つのボタンでモードを切りかえます。選んでいるボタンが明るくなります。</p>
+
+<h3>🖱️ マウス</h3>
+<p>PC-98 にはマウスがあって、アドベンチャーゲームなど多くのソフトがマウスで操作します。このモードでは、画面をさわる操作が PC-98 のマウスの動きになります。</p>
+<ul>
+<li>画面の左半分をさわると、さわったところにスティックが出ます。倒すとマウスが動きます。</li>
+<li>外まで大きく引っぱるほど、速く動きます。</li>
+<li>動かさずに短くタップすると左クリックです。</li>
+<li>画面の右半分をさわっている間は、右ボタンを押します。</li>
+</ul>
+
+<h3>🎮 コントローラー</h3>
+<ul>
+<li>左下に十字キー（8 方向。指をすべらせると向きが変わります）。</li>
+<li>右側に A・B・X・Y・LB・RB・BACK・START ボタン。</li>
+<li>どのボタンも、本物のゲームコントローラーと同じく <span class="tag">Device</span> → <span class="tag">Keyboard</span> → <span class="tag">Gamepad option...</span> の割り当てで動きます。</li>
+</ul>
+
+<h3>⌨️ キーボード</h3>
+<ul>
+<li>画面の下に、透けた PC-98 のキーボードが出ます。ゲームの画面も見えたままです。</li>
+<li>消したいときは、ほかのモードに切りかえてください。</li>
+</ul>
+</div>
+
+<div class="card pixel c-sky"><h2>🎮 ゲームコントローラー</h2>
+<p>iPhone・iPad にゲームコントローラーをつなぐと、PC-98 のジョイスティック・マウス・キーボードとして使えます。画面のボタンも出たままなので、両方使えます。</p>
+<p>設定は <span class="tag">Device</span> → <span class="tag">Keyboard</span> → <span class="tag">Gamepad option...</span> で開きます。メニューや設定画面を開いている間は、コントローラーの入力は PC-98 に送られません。</p>
+
+<h3>Buttons タブ（ボタンの割り当て）</h3>
+<p><img src="../../images/np2_pad_buttons.png" alt="Buttons タブ"></p>
+<ol>
+<li>左下の一覧で、変えたいボタンを選びます（コントローラーのボタンを押しても選べます）。</li>
+<li>右の一覧から、そのボタンを押したときの動作を選びます。</li>
+<li><span class="tag">OK</span> をタップして保存します。</li>
+</ol>
+<div class="table"><table>
+<tr><th>動作</th><th>内容</th></tr>
+<tr><td>(none)</td><td>何もしない</td></tr>
+<tr><td>Joy Up / Down / Left / Right</td><td>PC-98 のジョイスティックの上下左右</td></tr>
+<tr><td>Joy Trigger 1 / 2</td><td>PC-98 のジョイスティックのトリガー（ボタン）</td></tr>
+<tr><td>Mouse Left / Right</td><td>PC-98 のマウスの左右ボタン</td></tr>
+<tr><td>Key ○○</td><td>PC-98 のキーボードのキー（ESC・RETURN・SPACE・ファンクションキー・英数字・記号など）</td></tr>
+<tr><td>Ten ○○</td><td>PC-98 のテンキー</td></tr>
+</table></div>
+<p><strong>Rapid fire（連射）</strong>：Joy Trigger 1・2 を割り当てたボタンだけ選べます。押している間、トリガーを連射します。</p>
+<p><strong>Use gamepad</strong>：チェックを外すと、ゲームコントローラーの入力を使わなくなります。</p>
+<h3>最初の割り当て</h3>
+<div class="table"><table>
+<tr><th>ボタン</th><th>割り当て</th></tr>
+<tr><td>十字キー</td><td>ジョイスティックの上下左右</td></tr>
+<tr><td>A / B</td><td>トリガー 1 / トリガー 2</td></tr>
+<tr><td>X / Y</td><td>トリガー 1 / トリガー 2（連射）</td></tr>
+<tr><td>LB / RB</td><td>マウスの左 / 右ボタン</td></tr>
+<tr><td>Back</td><td>ESC キー</td></tr>
+<tr><td>Start</td><td>RETURN キー</td></tr>
+<tr><td>そのほか</td><td>なし</td></tr>
+</table></div>
+
+<h3>Sticks タブ（スティックの動作）</h3>
+<p><img src="../../images/np2_pad_sticks.png" alt="Sticks タブ"></p>
+<p>左右のスティックそれぞれ、倒したときの動作を選べます。</p>
+<div class="table"><table>
+<tr><th>選択肢</th><th>内容</th></tr>
+<tr><td>None</td><td>何もしない</td></tr>
+<tr><td>Joystick</td><td>PC-98 のジョイスティックの上下左右</td></tr>
+<tr><td>Mouse</td><td>PC-98 のマウスを動かす（倒すほど速い）</td></tr>
+<tr><td>Cursor keys</td><td>PC-98 のカーソルキー（↑↓←→）</td></tr>
+</table></div>
+<p>最初は、左スティックが Joystick、右スティックが Mouse です。<strong>Mouse speed</strong> で、スティックで動かすマウスの速さを 1〜20 から選べます（最初は 5）。</p>
+</div>
+</main>
+
+<footer>&copy; 2026 JINDE ・ <a href="privacy.html">プライバシー</a> ・ <a href="contact.html">お問い合わせ</a></footer>
+
+</div>
+</body>
+</html>

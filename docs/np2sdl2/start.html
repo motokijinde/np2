@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started | np2sdl2</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png">
+</head>
+<body>
+<div class="wrap">
+
+<header class="top pixel">
+  <img src="icon.png" alt="">
+  <div>
+    <a class="name" href="index.html">np2sdl2</a>
+    <p class="tagline">PC-98 in your pocket! ✨</p>
+  </div>
+  <a class="btn switch" href="ja/start.html" lang="ja">日本語</a>
+</header>
+
+<nav class="menu"><a href="index.html">Home</a><a href="start.html" class="here">Getting started</a><a href="controls.html">Controls</a><a href="features.html">Save &amp; resume</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a></nav>
+
+<main>
+<h1 class="page">🚀 Getting started</h1>
+
+<div class="card pixel c-sky"><h2>1. Add your files</h2>
+<ol>
+<li>Open the Files app and go to <span class="tag">On My iPhone</span> (or <span class="tag">On My iPad</span>) → <span class="tag">np2sdl2</span>.</li>
+<li>Drop your disk images (and ROM files, if you have them) into that folder.</li>
+</ol>
+<p>This folder is the app's home. Settings (<code>np2.cfg</code>) and save states are also saved here.</p>
+</div>
+
+<div class="card pixel c-mint"><h2>2. Open the menu</h2>
+<p>Tap the menu button (three lines) in the top left. While the menu is open, just tap the items you want.</p>
+<p>Tap the ✕ in the menu to close it.</p>
+</div>
+
+<div class="card pixel c-purple"><h2>3. Insert a disk</h2>
+<ul>
+<li>Floppy disk: <span class="tag">FDD1</span> → <span class="tag">Open...</span> (or <span class="tag">FDD2</span>)</li>
+<li>Hard disk: <span class="tag">HDD</span> → <span class="tag">SASI1</span> → <span class="tag">Open...</span>, then <span class="tag">Emulate</span> → <span class="tag">Reset</span></li>
+</ul>
+<p>After swapping a hard disk image, reset with <span class="tag">Emulate</span> → <span class="tag">Reset</span>.</p>
+<h3>Disk images you can use</h3>
+<div class="table"><table>
+<tr><th>Type</th><th>Formats</th></tr>
+<tr><td>Floppy disk</td><td><code>D88</code> <code>88D</code> <code>D98</code> <code>98D</code> <code>FDI</code> <code>XDF</code> <code>HDM</code> <code>DUP</code> <code>2HD</code> <code>TFD</code></td></tr>
+<tr><td>Hard disk (SASI)</td><td><code>THD</code> <code>NHD</code> <code>HDI</code></td></tr>
+</table></div>
+</div>
+
+<div class="card pixel c-orange"><h2>💾 ROM files (optional)</h2>
+<p>The app works without any ROM files. If you have ROMs dumped from your own PC-9801, put them in the <span class="tag">np2sdl2</span> folder. <strong>File names are case-sensitive</strong>, so type them exactly as shown.</p>
+
+<h3>BIOS: <code>bios.rom</code></h3>
+<p>np2 has built-in code that works like the PC-98 BIOS, so this is optional. With <code>bios.rom</code>, it behaves more like real hardware. <code>itf.rom</code> is not used.</p>
+
+<h3>Font: <code>FONT.ROM</code> / <code>FONT.BMP</code></h3>
+<p>np2sdl2 includes a PC-98 style font made from the free font DotGothic16 (with kanji and kana), so Japanese text shows up without a font ROM. If you put a font from real hardware in the folder, that one is used instead.</p>
+<p>Fonts are used in this order (higher wins):</p>
+<ol>
+<li><code>FONT.BMP</code> (real hardware font in np2's BMP format)</li>
+<li><code>FONT.ROM</code> (raw dump from real hardware)</li>
+<li><code>font.tmp</code> (the included DotGothic16 font)</li>
+</ol>
+
+<h3>Sound board ROM: <code>sound.rom</code></h3>
+<p>Optional. np2 looks for a file named after the board selected in <span class="tag">Device</span> → <span class="tag">SoundBoard</span> first, then <code>sound.rom</code>. If neither is there, a minimal substitute is used.</p>
+<div class="table"><table>
+<tr><th>Board</th><th>File checked first</th></tr>
+<tr><td>PC-9801-14</td><td><code>sound14.rom</code></td></tr>
+<tr><td>PC-9801-26K, Sound Orchestra, Sound Orchestra-V</td><td><code>sound26.rom</code></td></tr>
+<tr><td>PC-9801-86, PC-9801-26K + 86, PC-9801-86 + ADPCM</td><td><code>sound86.rom</code></td></tr>
+<tr><td>PC-9801-118</td><td><code>sound118.rom</code></td></tr>
+<tr><td>Speak board, Spark board</td><td><code>soundSPB.rom</code></td></tr>
+</table></div>
+
+<h3>Rhythm sounds: <code>2608_*.wav</code></h3>
+<p>Boards like the PC-9801-86 have a rhythm (drum) sound source. np2 plays it from these six WAV files. Missing sounds just won't play, so the drums in some games may sound empty.</p>
+<div class="table"><table>
+<tr><th>File</th><th>Sound</th></tr>
+<tr><td><code>2608_bd.wav</code></td><td>Bass drum</td></tr>
+<tr><td><code>2608_sd.wav</code></td><td>Snare drum</td></tr>
+<tr><td><code>2608_top.wav</code></td><td>Cymbal</td></tr>
+<tr><td><code>2608_hh.wav</code></td><td>Hi-hat</td></tr>
+<tr><td><code>2608_tom.wav</code></td><td>Tom</td></tr>
+<tr><td><code>2608_rim.wav</code></td><td>Rim shot</td></tr>
+</table></div>
+<p>Boards with a rhythm sound source in <span class="tag">Device</span> → <span class="tag">SoundBoard</span>: PC-9801-86, PC-9801-26K + 86, PC-9801-86 + ADPCM, PC-9801-118, Speak board and Spark board. The default is PC-9801-86.</p>
+</div>
+</main>
+
+<footer>&copy; 2026 JINDE ・ <a href="privacy.html">Privacy</a> ・ <a href="contact.html">Contact</a></footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>はじめかた | np2sdl2</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.png">
+</head>
+<body>
+<div class="wrap">
+
+<header class="top pixel">
+  <img src="../icon.png" alt="">
+  <div>
+    <a class="name" href="index.html">np2sdl2</a>
+    <p class="tagline">ポケットに PC-98 を！✨</p>
+  </div>
+  <a class="btn switch" href="../start.html" lang="en">English</a>
+</header>
+
+<nav class="menu"><a href="index.html">ホーム</a><a href="start.html" class="here">はじめかた</a><a href="controls.html">操作</a><a href="features.html">セーブとレジューム</a><a href="faq.html">よくある質問</a><a href="contact.html">お問い合わせ</a><a href="privacy.html">プライバシー</a></nav>
+
+<main>
+<h1 class="page">🚀 はじめかた</h1>
+
+<div class="card pixel c-sky"><h2>1. ファイルを入れる</h2>
+<ol>
+<li>「ファイル」アプリで <span class="tag">このiPhone内</span>（iPad なら <span class="tag">このiPad内</span>）→ <span class="tag">np2sdl2</span> を開きます。</li>
+<li>そのフォルダに、ディスクイメージ（ROM ファイルがあればそれも）を入れます。</li>
+</ol>
+<p>このフォルダがアプリの居場所です。設定（<code>np2.cfg</code>）やステートセーブも、ここに保存されます。</p>
+</div>
+
+<div class="card pixel c-mint"><h2>2. メニューを開く</h2>
+<p>左上のメニューボタン（横線 3 本）をタップします。メニューが開いている間は、項目をそのままタップして選べます。</p>
+<p>メニューの ✕ をタップすると閉じます。</p>
+</div>
+
+<div class="card pixel c-purple"><h2>3. ディスクを入れる</h2>
+<ul>
+<li>フロッピーディスク：<span class="tag">FDD1</span> → <span class="tag">Open...</span>（2 枚目は <span class="tag">FDD2</span>）</li>
+<li>ハードディスク：<span class="tag">HDD</span> → <span class="tag">SASI1</span> → <span class="tag">Open...</span> のあと <span class="tag">Emulate</span> → <span class="tag">Reset</span></li>
+</ul>
+<p>ハードディスクのディスクイメージを入れ替えたあとは、<span class="tag">Emulate</span> → <span class="tag">Reset</span> でリセットしてください。</p>
+<h3>使えるディスクイメージ</h3>
+<div class="table"><table>
+<tr><th>種類</th><th>形式</th></tr>
+<tr><td>フロッピーディスク</td><td><code>D88</code> <code>88D</code> <code>D98</code> <code>98D</code> <code>FDI</code> <code>XDF</code> <code>HDM</code> <code>DUP</code> <code>2HD</code> <code>TFD</code></td></tr>
+<tr><td>ハードディスク（SASI）</td><td><code>THD</code> <code>NHD</code> <code>HDI</code></td></tr>
+</table></div>
+</div>
+
+<div class="card pixel c-orange"><h2>💾 ROM ファイル（なくてもOK）</h2>
+<p>ROM ファイルがなくても動きます。ご自分の PC-9801 から吸い出した ROM があれば、<span class="tag">np2sdl2</span> フォルダに入れてください。<strong>ファイル名の大文字・小文字は区別されます</strong>。下のとおりの名前にしてくださいね。</p>
+
+<h3>BIOS：<code>bios.rom</code></h3>
+<p>np2 は PC-98 の BIOS と同じ働きをするプログラムを持っているので、なくても動きます。<code>bios.rom</code> があると、より実機に近い動きになります。<code>itf.rom</code> は使いません。</p>
+
+<h3>フォント：<code>FONT.ROM</code>・<code>FONT.BMP</code></h3>
+<p>np2sdl2 には、フリーフォント DotGothic16 から作った PC-98 風のフォント（漢字・かな入り）が入っているので、フォントの ROM がなくても日本語が表示されます。実機のフォントを入れれば、そちらが使われます。</p>
+<p>フォントは次の順番で使われます（上ほど優先）。</p>
+<ol>
+<li><code>FONT.BMP</code>（実機のフォントを np2 用の BMP 形式にしたもの）</li>
+<li><code>FONT.ROM</code>（実機から吸い出したままのもの）</li>
+<li><code>font.tmp</code>（同梱の DotGothic16 のフォント）</li>
+</ol>
+
+<h3>サウンドボードの ROM：<code>sound.rom</code></h3>
+<p>なくても動きます。<span class="tag">Device</span> → <span class="tag">SoundBoard</span> で選んだボードの名前が付いたファイルを先に探し、なければ <code>sound.rom</code> を使います。どちらもなければ、最低限の中身を代わりに使います。</p>
+<div class="table"><table>
+<tr><th>ボード</th><th>先に探すファイル</th></tr>
+<tr><td>PC-9801-14</td><td><code>sound14.rom</code></td></tr>
+<tr><td>PC-9801-26K、Sound Orchestra、Sound Orchestra-V</td><td><code>sound26.rom</code></td></tr>
+<tr><td>PC-9801-86、PC-9801-26K + 86、PC-9801-86 + ADPCM</td><td><code>sound86.rom</code></td></tr>
+<tr><td>PC-9801-118</td><td><code>sound118.rom</code></td></tr>
+<tr><td>Speak board、Spark board</td><td><code>soundSPB.rom</code></td></tr>
+</table></div>
+
+<h3>リズム音：<code>2608_*.wav</code></h3>
+<p>PC-9801-86 などのボードにはリズム音源（ドラムの音）があり、np2 は次の 6 つの WAV ファイルから音を鳴らします。ないファイルの音は鳴らないので、ゲームによってはドラムが抜けて聞こえます。</p>
+<div class="table"><table>
+<tr><th>ファイル</th><th>音</th></tr>
+<tr><td><code>2608_bd.wav</code></td><td>バスドラム</td></tr>
+<tr><td><code>2608_sd.wav</code></td><td>スネアドラム</td></tr>
+<tr><td><code>2608_top.wav</code></td><td>シンバル</td></tr>
+<tr><td><code>2608_hh.wav</code></td><td>ハイハット</td></tr>
+<tr><td><code>2608_tom.wav</code></td><td>タム</td></tr>
+<tr><td><code>2608_rim.wav</code></td><td>リムショット</td></tr>
+</table></div>
+<p><span class="tag">Device</span> → <span class="tag">SoundBoard</span> のうち、リズム音源があるのは PC-9801-86、PC-9801-26K + 86、PC-9801-86 + ADPCM、PC-9801-118、Speak board、Spark board です。最初の設定は PC-9801-86 です。</p>
+</div>
+</main>
+
+<footer>&copy; 2026 JINDE ・ <a href="privacy.html">プライバシー</a> ・ <a href="contact.html">お問い合わせ</a></footer>
+
+</div>
+</body>
+</html>

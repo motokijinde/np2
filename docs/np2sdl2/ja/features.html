@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>セーブとレジューム | np2sdl2</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.png">
+</head>
+<body>
+<div class="wrap">
+
+<header class="top pixel">
+  <img src="../icon.png" alt="">
+  <div>
+    <a class="name" href="index.html">np2sdl2</a>
+    <p class="tagline">ポケットに PC-98 を！✨</p>
+  </div>
+  <a class="btn switch" href="../features.html" lang="en">English</a>
+</header>
+
+<nav class="menu"><a href="index.html">ホーム</a><a href="start.html">はじめかた</a><a href="controls.html">操作</a><a href="features.html" class="here">セーブとレジューム</a><a href="faq.html">よくある質問</a><a href="contact.html">お問い合わせ</a><a href="privacy.html">プライバシー</a></nav>
+
+<main>
+<h1 class="page">⏸️ セーブとレジューム</h1>
+
+<div class="card pixel c-orange"><h2>💾 ステートセーブ</h2>
+<p>エミュレーターの状態を保存して、あとでその状態に戻れます。保存先（スロット）は 0〜9 の 10 個です。</p>
+<ul>
+<li><span class="tag">Stat</span> → <span class="tag">Save 0</span>〜<span class="tag">Save 9</span> で、今の状態をスロットに保存します。</li>
+<li><span class="tag">Stat</span> → <span class="tag">Load 0</span>〜<span class="tag">Load 9</span> で、スロットに保存した状態に戻ります。</li>
+</ul>
+<p>スロットは <span class="tag">np2sdl2</span> フォルダに <code>np2sdl2.s00</code>〜<code>np2sdl2.s09</code> という名前で保存されます。</p>
+<ul>
+<li>同じスロットに保存すると上書きされます。</li>
+<li>保存に失敗したとき（空き容量が足りないときなど）は「Couldn't save」と表示され、前に保存した中身は残ります。</li>
+<li>まだ保存していないスロットを読みこむと「Couldn't restart」と表示されます。</li>
+</ul>
+<div class="heads-up">
+<p><strong>注意：ディスクイメージの中身は保存されません</strong></p>
+<p>ステートセーブで保存されるのは PC-98 本体の状態（メモリなど）だけで、フロッピーやハードディスクのディスクイメージの中身は入りません。たとえば、</p>
+<ol>
+<li><span class="tag">Stat</span> → <span class="tag">Save 0</span> で保存する</li>
+<li>ゲームの中でセーブする（ディスクイメージに書きこまれる）</li>
+<li><span class="tag">Stat</span> → <span class="tag">Load 0</span> で 1. の状態に戻す</li>
+</ol>
+<p>と操作すると、PC-98 が思っているディスクの中身と、実際のディスクイメージの中身が食い違います。このままゲームがディスクに書きこむと、ディスクイメージが壊れることがあります。大事なディスクイメージはバックアップしておいてくださいね！</p>
+</div>
+</div>
+
+<div class="card pixel c-mint"><h2>▶️ レジューム</h2>
+<p>レジュームがオンだと、アプリが裏に回ったときに状態を保存して、次に開いたときに続きから遊べます。最初からオンになっています。</p>
+<ul>
+<li><span class="tag">Emulate</span> → <span class="tag">Configure...</span> の <span class="tag">Resume</span> でオン・オフできます。</li>
+<li>状態は <span class="tag">np2sdl2</span> フォルダの <code>np2sdl2.sav</code> に保存されます。</li>
+<li><code>np2sdl2.sav</code> がまだないときは、ふつうに起動します。</li>
+</ul>
+</div>
+</main>
+
+<footer>&copy; 2026 JINDE ・ <a href="privacy.html">プライバシー</a> ・ <a href="contact.html">お問い合わせ</a></footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save & resume | np2sdl2</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png">
+</head>
+<body>
+<div class="wrap">
+
+<header class="top pixel">
+  <img src="icon.png" alt="">
+  <div>
+    <a class="name" href="index.html">np2sdl2</a>
+    <p class="tagline">PC-98 in your pocket! ✨</p>
+  </div>
+  <a class="btn switch" href="ja/features.html" lang="ja">日本語</a>
+</header>
+
+<nav class="menu"><a href="index.html">Home</a><a href="start.html">Getting started</a><a href="controls.html">Controls</a><a href="features.html" class="here">Save &amp; resume</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a></nav>
+
+<main>
+<h1 class="page">⏸️ Save states &amp; resume</h1>
+
+<div class="card pixel c-orange"><h2>💾 Save states</h2>
+<p>Save the emulator's state and come back to it later. There are 10 slots, 0 to 9.</p>
+<ul>
+<li><span class="tag">Stat</span> → <span class="tag">Save 0</span>–<span class="tag">Save 9</span> saves the current state to a slot.</li>
+<li><span class="tag">Stat</span> → <span class="tag">Load 0</span>–<span class="tag">Load 9</span> takes you back to the state in a slot.</li>
+</ul>
+<p>Slots are saved in the <span class="tag">np2sdl2</span> folder as <code>np2sdl2.s00</code> to <code>np2sdl2.s09</code>.</p>
+<ul>
+<li>Saving to a slot overwrites what was there.</li>
+<li>If saving fails (for example, when storage is full), "Couldn't save" appears and the slot keeps its old contents.</li>
+<li>Loading an empty slot shows "Couldn't restart".</li>
+</ul>
+<div class="heads-up">
+<p><strong>Heads up: disk images aren't part of a save state</strong></p>
+<p>A save state only stores the PC-98 itself (memory and so on), not what's on your floppy or hard disk images. For example:</p>
+<ol>
+<li>Save with <span class="tag">Stat</span> → <span class="tag">Save 0</span>.</li>
+<li>Save your game inside the game (this writes to the disk image).</li>
+<li>Go back to step 1 with <span class="tag">Stat</span> → <span class="tag">Load 0</span>.</li>
+</ol>
+<p>Now the PC-98 and the disk image disagree about what's on the disk. If the game writes to the disk again, the disk image can get corrupted. Always back up disk images you care about!</p>
+</div>
+</div>
+
+<div class="card pixel c-mint"><h2>▶️ Resume</h2>
+<p>With Resume on, the app saves its state when it goes to the background and picks up right where you left off the next time you open it. It's on by default.</p>
+<ul>
+<li>Turn it on or off with <span class="tag">Emulate</span> → <span class="tag">Configure...</span> → <span class="tag">Resume</span>.</li>
+<li>The state is saved to <code>np2sdl2.sav</code> in the <span class="tag">np2sdl2</span> folder.</li>
+<li>If there's no <code>np2sdl2.sav</code> yet, the app just starts normally.</li>
+</ul>
+</div>
+</main>
+
+<footer>&copy; 2026 JINDE ・ <a href="privacy.html">Privacy</a> ・ <a href="contact.html">Contact</a></footer>
+
+</div>
+</body>
+</html>
