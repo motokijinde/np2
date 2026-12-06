@@ -14,7 +14,7 @@ Mac で使いやすくなるように、いくつか機能も追加していま�
 | 項目 | 内容 |
 |---|---|
 | 元にしたソース | np2 公式 SVN のタグ `VER_0_86` |
-| この改変版のバージョン | 0.86-applesilicon-0.03（最後の数字は、この改変版を公開するたびに増やします） |
+| この改変版のバージョン | 0.86-applesilicon-0.04（最後の数字は、この改変版を公開するたびに増やします） |
 | 対応 OS | macOS 26（Tahoe）以降（配布しているアプリの場合） |
 | 対応 CPU | Apple シリコン（M1 以降） |
 
@@ -398,6 +398,7 @@ Resume は、np2 を終了したときの状態を保存しておき、次に起
 | `sdl2/MacOSX/Makefile` | 追加。Xcode なしでビルドし、SDL2 をアプリに同梱するための Makefile |
 | `sdl2/MacOSX/srcs.mk` | 追加。ビルドするソースの一覧（元の np2 の Xcode プロジェクトから取り出したもの） |
 | `sdl2/MacOSX/np2sdl2/newdiskdlg.h`、`newdiskdlg.m` | 追加。新しいディスクイメージを作る保存パネル |
+| `sdl2/MacOSX/np2sdl2/main.m` | ダウンロードしたアプリを開いたときも、アプリの元の場所から ROM ファイルを探す |
 | `sdl2/dlgpad.h`、`dlgpad.c` | 追加。ゲームパッドの設定画面 |
 | `sdl2/joymng.h`、`joymng.c` | ゲームパッドの入力処理 |
 | `sdl2/mousemng.h`、`mousemng.c` | マウスの取り込みと入力処理 |
@@ -413,6 +414,10 @@ Resume は、np2 を終了したときの状態を保存しておき、次に起
 | `sound/sndcsec.h`、`sndcsec.c` | 新しい SDL2 でビルドできるようにする修正 |
 
 ## 更新履歴
+
+### 0.86-applesilicon-0.04
+
+- ダウンロードしたアプリを開くと、同じフォルダにある ROM ファイル（フォントファイル・BIOS など）が読み込まれない問題を修正しました（0.03 で起きていました）
 
 ### 0.86-applesilicon-0.03
 

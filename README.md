@@ -17,7 +17,7 @@ It also adds a few features that make it more comfortable to use on a Mac.
 | Item | Details |
 |---|---|
 | Based on | Tag `VER_0_86` of the official np2 SVN |
-| Version | 0.86-applesilicon-0.03 (the last number goes up with each release) |
+| Version | 0.86-applesilicon-0.04 (the last number goes up with each release) |
 | Supported OS | macOS 26 (Tahoe) or later (for the prebuilt app) |
 | Supported CPU | Apple Silicon (M1 or later) |
 
@@ -401,6 +401,7 @@ Files changed or added from the original np2:
 | `sdl2/MacOSX/Makefile` | New. Builds without Xcode and bundles SDL2 in the app |
 | `sdl2/MacOSX/srcs.mk` | New. List of source files to build (extracted from the original np2 Xcode project) |
 | `sdl2/MacOSX/np2sdl2/newdiskdlg.h`, `newdiskdlg.m` | New. Save panel for creating disk images |
+| `sdl2/MacOSX/np2sdl2/main.m` | Looks for ROM files in the app's original location, even when the downloaded app is opened |
 | `sdl2/dlgpad.h`, `dlgpad.c` | New. Gamepad settings dialog |
 | `sdl2/joymng.h`, `joymng.c` | Gamepad input |
 | `sdl2/mousemng.h`, `mousemng.c` | Mouse capture and input |
@@ -416,6 +417,10 @@ Files changed or added from the original np2:
 | `sound/sndcsec.h`, `sndcsec.c` | Fixes for building with newer SDL2 |
 
 ## Release notes
+
+### 0.86-applesilicon-0.04
+
+- Fixed ROM files in the same folder (font file, BIOS, etc.) not being loaded when opening the downloaded app (this happened in 0.03)
 
 ### 0.86-applesilicon-0.03
 
