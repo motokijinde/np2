@@ -439,11 +439,16 @@ Files changed or added from the original np2:
 
 ## License and copyright
 
-- Neko Project II is copyrighted by its authors (NP2 developer team)
+- Neko Project II is copyrighted by its authors (NP2 developer team). The source code carries the notice "Copyright by Yui/Studio Milmake 1999-2003"
   - Official site: http://www.yui.ne.jp/np2/
   - Source: http://amethyst.yui.ne.jp/svn/pc98/np2/
-- The `VER_0_86` source this version is based on doesn't include a license document. Please use and redistribute this version in accordance with Neko Project II's distribution terms
-- Parts added or changed in this version are subject to the same terms as Neko Project II
+  - Terms of use (Japanese): http://www.retropc.net/yui/np2copy.html
+- The `VER_0_86` source this version is based on doesn't include a license document, but the terms of use page above sets out the terms. In summary:
+  - Personal use is unrestricted
+  - The source code is under the modified BSD license
+  - The core and the Windows / Mac OS 9 parts carry no obligation to show the copyright notice when redistributed. The SDL2 port (`sdl2/`) used by this version is neither, so this README shows the copyright notice
+  - If you redistribute binaries for commercial purposes, the authors ask you to contact them in advance
+- Parts added or changed in this version are provided under the same modified BSD license as Neko Project II
 - The SDL2 library bundled with the app is distributed under the [zlib license](https://www.libsdl.org/license.php) (© Sam Lantinga). The full license text is included in the app at `Contents/Resources/SDL2-LICENSE.txt`
 
 This version is provided without warranty. The modifier accepts no responsibility for any damage resulting from its use (including corrupted disk images). Always back up important disk images before use.

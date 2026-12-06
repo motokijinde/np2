@@ -436,11 +436,16 @@ Resume は、np2 を終了したときの状態を保存しておき、次に起
 
 ## ライセンスと著作権
 
-- Neko Project II の著作権は、Neko Project II の作者（NP2 developer team）にあります
+- Neko Project II の著作権は、Neko Project II の作者（ねこさん開発ちーむ／NP2 developer team）にあります。ソースの中では「Copyright by Yui/Studio Milmake 1999-2003」と表示されています
   - 公式サイト：http://www.yui.ne.jp/np2/
   - ソース：http://amethyst.yui.ne.jp/svn/pc98/np2/
-- 元にした `VER_0_86` のソースには、ライセンスを定めた文書が含まれていません。この改変版の利用や再配布は、Neko Project II の配布条件に従ってください
-- この改変版で追加・変更した部分も、Neko Project II と同じ条件で扱ってください
+  - 利用条件（Terms of use）：http://www.retropc.net/yui/np2copy.html
+- 元にした `VER_0_86` のソースにはライセンスの文書が含まれていませんが、上の利用条件ページに条件が書かれています。要点は次のとおりです
+  - 個人的な使用は、制限なく使用できます
+  - ソースコードは修正 BSD ライセンスです
+  - コア部分と Windows／MacOS9 部分は、再配布するときの著作権表示の義務がありません。この改変版が使っている SDL2 版の部分（`sdl2/`）はそのどちらでもないため、この README で著作権を表示しています
+  - 営利目的でバイナリを再配布するときは、事前に作者へ連絡するよう求められています
+- この改変版で追加・変更した部分も、Neko Project II と同じ修正 BSD ライセンスで提供します
 - アプリに同梱している SDL2 は [zlib ライセンス](https://www.libsdl.org/license.php) で配布されています（© Sam Lantinga）。ライセンスの全文は、アプリの中の `Contents/Resources/SDL2-LICENSE.txt` に入れています
 
 この改変版は無保証です。使用によって生じた損害（ディスクイメージの破損などを含む）について、改変者は責任を負いません。大事なディスクイメージは、必ずバックアップを取ってからお使いください。
