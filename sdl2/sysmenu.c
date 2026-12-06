@@ -494,10 +494,15 @@ static void sys_cmd(MENUID id) {
 			taskmng_minimize();
 			break;
 #endif
+#if defined(__IPHONEOS__)
+		case SID_CLOSE:			/* iOS ではメニューの ✕ はメニューを閉じるだけ */
+			break;
+#else
 		case MID_EXIT:
 		case SID_CLOSE:
 			taskmng_exit();
 			break;
+#endif
 
 		default:
 			if ((id >= MID_STATSAVE0) && (id <= MID_STATSAVE9)) {

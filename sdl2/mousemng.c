@@ -1,6 +1,9 @@
 #include	"compiler.h"
 #include	"mousemng.h"
 #include	"joymng.h"
+#if defined(__IPHONEOS__)
+#include	"vpad.h"
+#endif
 
 static BOOL		s_capture = FALSE;
 static SINT16	s_x = 0;
@@ -18,6 +21,12 @@ UINT8 mousemng_getstat(SINT16 *x, SINT16 *y, int clear) {
 	pbtn = joymng_getmouse(&px, &py);
 	s_x += px;
 	s_y += py;
+#if defined(__IPHONEOS__)
+	/* 画面のマウス操作（マウスモードのスティックとタップ）も足す */
+	pbtn &= vpad_getmouse(&px, &py);
+	s_x += px;
+	s_y += py;
+#endif
 	*x = s_x;
 	*y = s_y;	if (clear) {
 		s_x = 0;

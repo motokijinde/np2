@@ -14,6 +14,9 @@ int SDL_main(int argc, char *argv[])
 	paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
 	DocumentsDirPath = [paths objectAtIndex:0];
 
+	/* ホームバーを目立たなくし、画面の下の端のタッチがシステムのジェスチャーに取られにくくする */
+	SDL_SetHint(SDL_HINT_IOS_HIDE_HOME_INDICATOR, "2");
+
 	NSString *current = [DocumentsDirPath stringByAppendingString:@"/"];
 	file_setcd([current UTF8String]);
 

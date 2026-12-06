@@ -9,6 +9,10 @@
 #include	"joymng.h"
 #include	"np2.h"
 #include	"scrndraw.h"
+#if defined(__IPHONEOS__)
+#include	"scrnmng.h"
+#include	"vpad.h"
+#endif
 
 
 	BOOL	task_avail;
@@ -35,9 +39,26 @@ void taskmng_rol(void) {
 
 	SDL_Event	e;
 
+#if defined(__IPHONEOS__)
+	if (vpad_needredraw()) {
+		scrnmng_redrawvpad();
+	}
+#endif
 	if ((!task_avail) || (!SDL_PollEvent(&e))) {
 		return;
 	}
+#if defined(__IPHONEOS__)
+	/* タッチから作られたマウスの操作は、np2 のメニューを開いているときだけ使う（ふだんは画面のボタンで操作する） */
+	if ((menuvram == NULL) &&
+		(((e.type == SDL_MOUSEMOTION) && (e.motion.which == SDL_TOUCH_MOUSEID)) ||
+		(((e.type == SDL_MOUSEBUTTONDOWN) || (e.type == SDL_MOUSEBUTTONUP)) &&
+											(e.button.which == SDL_TOUCH_MOUSEID)))) {
+		return;
+	}
+	if (vpad_event(&e)) {
+		return;
+	}
+#endif
 	switch(e.type) {
 		case SDL_MOUSEMOTION:
 			if (menuvram == NULL) {
@@ -74,25 +95,10 @@ void taskmng_rol(void) {
 					{
 						menubase_moving(e.button.x, e.button.y, 2);
 					}
-#if defined(__IPHONEOS__)
-					else if (SDL_IsTextInputActive())
-					{
-						SDL_StopTextInput();
-					}
-					else if (e.button.y >= 320)
-					{
-						SDL_StartTextInput();
-					}
-					else
-					{
-						sysmenu_menuopen(0, e.button.x, e.button.y);
-					}
-#else
 					else
 					{
 						mousemng_setcapture(TRUE);
 					}
-#endif
 					break;
 
 				case SDL_BUTTON_RIGHT:

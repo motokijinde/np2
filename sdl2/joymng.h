@@ -42,6 +42,9 @@ void joymng_releaseall(void);
 UINT8 joymng_getmouse(SINT16 *x, SINT16 *y);
 const char *joymng_padname(void);
 void joymng_setpresshook(void (*hook)(int slot));
+#if defined(__IPHONEOS__)
+void joymng_vpadbutton(int slot, BOOL down);
+#endif
 
 #ifdef __cplusplus
 }

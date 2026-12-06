@@ -40,6 +40,9 @@ RGB16 scrnmng_makepal16(RGB32 pal32);
 void scrnmng_initialize(void);
 BRESULT scrnmng_create(int width, int height);
 void scrnmng_destroy(void);
+#if defined(__IPHONEOS__)
+void scrnmng_redrawvpad(void);
+#endif
 
 
 // ---- for menubase

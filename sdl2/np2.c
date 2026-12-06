@@ -85,6 +85,19 @@ static void flagdelete(const char *ext) {
 	file_delete(path);
 }
 
+#if defined(__IPHONEOS__)
+/* iOS ではアプリを自分で終了しないうえ、裏に回ったまま止められることがあるので、
+ * 裏に回るときにレジュームの状態を保存する（終了するときの保存には来ない） */
+static int SDLCALL appevent(void *userdata, SDL_Event *e) {
+
+	if ((e->type == SDL_APP_WILLENTERBACKGROUND) && (np2oscfg.resume)) {
+		flagsave(str_sav);
+	}
+	(void)userdata;
+	return(1);
+}
+#endif
+
 static int flagload(const char *ext, const char *title, BOOL force) {
 
 	int		ret;
@@ -177,6 +190,11 @@ int np2_main(int argc, char *argv[]) {
 		}
 	}
 
+#if defined(__IPHONEOS__)
+	/* iOS ではレジュームの初期値をオンにする（アプリを自分で終了せず、裏に回ったまま止められることもあるため）
+	 * np2.cfg に e_resume があれば、そちらが優先 */
+	np2oscfg.resume = 1;
+#endif
 	initload();
 
 	TRACEINIT();
@@ -212,12 +230,17 @@ int np2_main(int argc, char *argv[]) {
 		getstatfilename(path, str_sav, sizeof(path));
 		if (file_attr(path) != -1) {		/* 保存ファイルがないとき（初めて使うときなど）は、普通に起動する */
 			id = flagload(str_sav, str_resume, FALSE);
+#if !defined(__IPHONEOS__)		/* iOS ではやめると黒い画面のまま残るので、キャンセルは No（最初から起動）と同じにする */
 			if (id == DID_CANCEL) {
 				goto np2main_err5;
 			}
+#endif
 		}
 	}
 
+#if defined(__IPHONEOS__)
+	SDL_AddEventWatch(appevent, NULL);
+#endif
 	while(taskmng_isavail()) {
 		taskmng_rol();
 		if (np2oscfg.NOWAIT) {

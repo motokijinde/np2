@@ -70,8 +70,8 @@ void joymng_initialize(void) {
 	openpad();
 }
 
-/* ボタンを押した／離した */
-static void setslot(int slot, BOOL down) {
+/* ボタンを押した／離した（always なら Use gamepad がオフでも動かす。画面のコントローラー用） */
+static void setslot2(int slot, BOOL down, BOOL always) {
 
 	UINT8	act;
 
@@ -86,7 +86,7 @@ static void setslot(int slot, BOOL down) {
 			}
 			return;
 		}
-		if (!np2oscfg.PADENABLE) {
+		if ((!np2oscfg.PADENABLE) && (!always)) {
 			return;
 		}
 		act = np2oscfg.PADMAP[slot];
@@ -104,6 +104,11 @@ static void setslot(int slot, BOOL down) {
 			keystat_senddata((UINT8)(act | 0x80));
 		}
 	}
+}
+
+static void setslot(int slot, BOOL down) {
+
+	setslot2(slot, down, FALSE);
 }
 
 static void updatecursor(BOOL off);
@@ -222,13 +227,17 @@ UINT8 joymng_getstat(void) {
 	int		i;
 
 	ret = 0xff;
-	if (!padactive()) {
+	if (menuvram != NULL) {
 		return(ret);
 	}
+	/* ボタン（画面のコントローラーのボタンも、ゲームパッドがなくても効くように） */
 	for (i=0; i<JOYMNG_SLOTS; i++) {
 		if ((s_down[i]) && (s_act[i] >= JOYACT_UP) && (s_act[i] <= JOYACT_TRG2)) {
 			ret &= ~(1 << (s_act[i] - JOYACT_UP));
 		}
+	}
+	if (!padactive()) {
+		return(ret);
 	}
 	for (i=0; i<2; i++) {
 		if (np2oscfg.PADSTICK[i] == JOYSTICK_JOY) {
@@ -276,7 +285,7 @@ UINT8 joymng_getmouse(SINT16 *x, SINT16 *y) {
 	now = SDL_GetTicks();
 	dt = now - s_mousetick;
 	s_mousetick = now;
-	if (!padactive()) {
+	if (menuvram != NULL) {
 		s_mousex = 0;
 		s_mousey = 0;
 		return(0xff);
@@ -284,7 +293,7 @@ UINT8 joymng_getmouse(SINT16 *x, SINT16 *y) {
 	if (dt > 50) {
 		dt = 50;
 	}
-	for (i=0; i<2; i++) {
+	for (i=0; (i<2) && (padactive()); i++) {
 		if (np2oscfg.PADSTICK[i] == JOYSTICK_MOUSE) {
 			s_mousex += stickspeed(SDL_GameControllerGetAxis(s_pad,
 													s_axis[i][0])) * dt;
@@ -320,6 +329,14 @@ const char *joymng_padname(void) {
 	}
 	return(SDL_GameControllerName(s_pad));
 }
+
+#if defined(__IPHONEOS__)
+/* 画面のコントローラーのボタン（slot はゲームパッドのボタン番号。Gamepad Option の割り当てで動く） */
+void joymng_vpadbutton(int slot, BOOL down) {
+
+	setslot2(slot, down, TRUE);
+}
+#endif
 
 void joymng_setpresshook(void (*hook)(int slot)) {
 

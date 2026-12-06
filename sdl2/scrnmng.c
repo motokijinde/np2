@@ -8,6 +8,9 @@
 #include	"menubase.h"
 #include	"np2.h"
 #include	<math.h>
+#if defined(__IPHONEOS__)
+#include	"vpad.h"
+#endif
 
 static SDL_Window *s_sdlWindow;
 static SDL_Renderer *s_renderer;
@@ -472,6 +475,9 @@ void scrnmng_surfunlock(const SCRNSURF *surf) {
 				if (np2oscfg.SCANLINE) {
 					drawscanline();
 				}
+#if defined(__IPHONEOS__)
+				vpad_draw(s_renderer);
+#endif
 				SDL_RenderPresent(s_renderer);
 			}
 		}
@@ -482,6 +488,23 @@ void scrnmng_surfunlock(const SCRNSURF *surf) {
 		}
 	}
 }
+
+#if defined(__IPHONEOS__)
+// 画面のボタンの絵が変わったとき、PC-98 の画面は前のまま描き直す（止まっている画面でもスティックが動いて見えるように）
+void scrnmng_redrawvpad(void) {
+
+	if ((s_renderer == NULL) || (s_texture == NULL) || (scrnmng.vram != NULL)) {
+		return;
+	}
+	SDL_RenderClear(s_renderer);
+	drawpicture();
+	if (np2oscfg.SCANLINE) {
+		drawscanline();
+	}
+	vpad_draw(s_renderer);
+	SDL_RenderPresent(s_renderer);
+}
+#endif
 
 
 // ----

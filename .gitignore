@@ -11,6 +11,10 @@ xcuserdata/
 # Makefile のビルド成果物（アプリ・配布用 zip・ビルドのログ）
 sdl2/MacOSX/build/
 sdl2/MacOSX/build.log
+sdl2/iOS/build/
+
+# iOS の動作確認のために手元に置いているファイル（ROM・ディスクイメージなど）
+sdl2/iOS/testfiles/
 
 # ROM・設定・ディスクイメージ（著作物や個人のデータなので入れない）
 *.rom
