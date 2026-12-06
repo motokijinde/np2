@@ -10,6 +10,7 @@
 		A10000000000000000000006 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* Assets.xcassets */; };
 		A10000000000000000000061 /* font.tmp in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000060 /* font.tmp */; };
 		A10000000000000000000063 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000062 /* OFL.txt */; };
+		A10000000000000000000065 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000064 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -19,6 +20,7 @@
 		A10000000000000000000060 /* font.tmp */ = {isa = PBXFileReference; lastKnownFileType = file; path = font/font.tmp; sourceTree = "<group>"; };
 		A10000000000000000000062 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = font/OFL.txt; sourceTree = "<group>"; };
 		A10000000000000000000004 /* np2sdl2-make-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "np2sdl2-make-Info.plist"; sourceTree = "<group>"; };
+		A10000000000000000000064 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -30,6 +32,7 @@
 				A10000000000000000000005 /* Assets.xcassets */,
 				A10000000000000000000060 /* font.tmp */,
 				A10000000000000000000062 /* OFL.txt */,
+				A10000000000000000000064 /* PrivacyInfo.xcprivacy */,
 				A10000000000000000000011 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -96,6 +99,7 @@
 				A10000000000000000000006 /* Assets.xcassets in Resources */,
 				A10000000000000000000061 /* font.tmp in Resources */,
 				A10000000000000000000063 /* OFL.txt in Resources */,
+				A10000000000000000000065 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
