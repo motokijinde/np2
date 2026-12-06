@@ -412,7 +412,12 @@ static int RomGetGlyph(UINT16 c, UINT8 lpBits[16][16])
 			nSet += lpBits[y][x];
 		}
 	}
-	return (nSet) ? nWidth : 0;
+	/* 点がない字はフォントにない字とみなす（全角スペースは点がなくても空白として出す） */
+	if ((nSet == 0) && !((nLength == 2) && ((UINT8)sjis[0] == 0x81) && ((UINT8)sjis[1] == 0x40)))
+	{
+		return 0;
+	}
+	return nWidth;
 }
 
 /**

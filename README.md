@@ -17,7 +17,7 @@ It also adds a few features that make it more comfortable to use on a Mac.
 | Item | Details |
 |---|---|
 | Based on | Tag `VER_0_86` of the official np2 SVN |
-| Version | 0.86-applesilicon-0.02 (the last number goes up with each release) |
+| Version | 0.86-applesilicon-0.03 (the last number goes up with each release) |
 | Supported OS | macOS 26 (Tahoe) or later (for the prebuilt app) |
 | Supported CPU | Apple Silicon (M1 or later) |
 
@@ -96,14 +96,9 @@ np2 folder/
 
 ### First launch
 
-Because the prebuilt app isn't notarized by Apple, macOS will say it can't be opened the first time you try. Follow these steps once to allow it:
+The prebuilt app is notarized by Apple, so you can open it with a double-click. The first time you open it, macOS may ask whether to open an app downloaded from the internet; click "Open".
 
-1. Double-click `np2sdl2.app`. When the warning appears, click "Done" to close it
-2. Open "System Settings" → "Privacy & Security"
-3. Near the bottom, next to ""np2sdl2.app" was blocked to protect your Mac", click "Open Anyway"
-4. In the confirmation dialog, click "Open Anyway" again and enter your Mac password
-
-After that, you can open it with a normal double-click.
+Apps from 0.86-applesilicon-0.02 and earlier aren't notarized, so macOS will say they can't be opened. Please use the latest version.
 
 ## About ROM files
 
@@ -421,6 +416,11 @@ Files changed or added from the original np2:
 | `sound/sndcsec.h`, `sndcsec.c` | Fixes for building with newer SDL2 |
 
 ## Release notes
+
+### 0.86-applesilicon-0.03
+
+- The prebuilt app is now notarized by Apple, so macOS no longer says it can't be opened the first time
+- Fixed full-width spaces in file names showing as "?" (for example, on the screen for choosing a disk image)
 
 ### 0.86-applesilicon-0.02
 
