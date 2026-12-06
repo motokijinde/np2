@@ -75,9 +75,9 @@ $(OBJDIR)/%.m.o: $(ROOT)/%.m
 $(BUILD)/np2sdl2: $(OBJS)
 	$(CXX) $(TARGET) $(OBJS) $(LDLIBS) -o $@
 
-$(APP): $(BUILD)/np2sdl2 Info.plist
+$(APP): $(BUILD)/np2sdl2 Info.plist font/font.tmp font/OFL.txt
 	mkdir -p $@
-	cp $(BUILD)/np2sdl2 Icon.png Icon-72.png $@/
+	cp $(BUILD)/np2sdl2 Icon.png Icon-72.png font/font.tmp font/OFL.txt $@/
 	sed -e 's/$${EXECUTABLE_NAME}/np2sdl2/g' \
 	    -e 's/com.yourcompany.$${PRODUCT_NAME:identifier}/$(BUNDLE_ID)/g' \
 	    -e 's/$${PRODUCT_NAME}/np2sdl2/g' \

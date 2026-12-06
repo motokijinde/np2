@@ -20,5 +20,13 @@ int SDL_main(int argc, char *argv[])
 	NSString *current = [DocumentsDirPath stringByAppendingString:@"/"];
 	file_setcd([current UTF8String]);
 
+	/* フリーフォント DotGothic16 から作った PC-98 フォントを、書類フォルダに無ければ入れる
+	 * np2 は FONT.ROM などが無いときだけ font.tmp を読むので、本物のフォントを持っている人はそちらが使われる */
+	NSString *fonttmp = [DocumentsDirPath stringByAppendingPathComponent:@"font.tmp"];
+	NSString *bundlefont = [[NSBundle mainBundle] pathForResource:@"font" ofType:@"tmp"];
+	if ((bundlefont != nil) && (![[NSFileManager defaultManager] fileExistsAtPath:fonttmp])) {
+		[[NSFileManager defaultManager] copyItemAtPath:bundlefont toPath:fonttmp error:nil];
+	}
+
 	return np2_main(argc, argv);
 }
