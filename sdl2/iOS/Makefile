@@ -1,5 +1,7 @@
 # iOS 向け np2sdl2 の Makefile
 # 事前に SDL2 を iOS 用にビルドし、SDL_PREFIX にインストールしておく
+# SDL2 は https://github.com/motokijinde/SDL の np2-2.32.10 ブランチを使う
+# （SDL 2.32.10 に、UIScene のライフサイクルで動かす変更を Lime から取りこんだもの）
 # 使い方:
 #   シミュレーター: cd sdl2/iOS && make（build/np2sdl2.app ができる）
 #   実機:           np2sdl2-make.xcodeproj を Xcode でビルドする
@@ -76,9 +78,9 @@ $(OBJDIR)/%.m.o: $(ROOT)/%.m
 $(BUILD)/np2sdl2: $(OBJS)
 	$(CXX) $(TARGET) $(OBJS) $(LDLIBS) -o $@
 
-$(APP): $(BUILD)/np2sdl2 Info.plist font/font.tmp font/OFL.txt
+$(APP): $(BUILD)/np2sdl2 Info.plist font/font.tmp font/OFL.txt LICENSE-lime.txt
 	mkdir -p $@
-	cp $(BUILD)/np2sdl2 Icon.png Icon-72.png font/font.tmp font/OFL.txt $@/
+	cp $(BUILD)/np2sdl2 Icon.png Icon-72.png font/font.tmp font/OFL.txt LICENSE-lime.txt $@/
 	sed -e 's/$${EXECUTABLE_NAME}/np2sdl2/g' \
 	    -e 's/com.yourcompany.$${PRODUCT_NAME:identifier}/$(BUNDLE_ID)/g' \
 	    -e 's/$${PRODUCT_NAME}/np2sdl2/g' \

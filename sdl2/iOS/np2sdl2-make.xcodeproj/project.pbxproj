@@ -11,6 +11,7 @@
 		A10000000000000000000061 /* font.tmp in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000060 /* font.tmp */; };
 		A10000000000000000000063 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000062 /* OFL.txt */; };
 		A10000000000000000000065 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000064 /* PrivacyInfo.xcprivacy */; };
+		A10000000000000000000067 /* LICENSE-lime.txt in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000066 /* LICENSE-lime.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +22,7 @@
 		A10000000000000000000062 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = font/OFL.txt; sourceTree = "<group>"; };
 		A10000000000000000000004 /* np2sdl2-make-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "np2sdl2-make-Info.plist"; sourceTree = "<group>"; };
 		A10000000000000000000064 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A10000000000000000000066 /* LICENSE-lime.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LICENSE-lime.txt"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -33,6 +35,7 @@
 				A10000000000000000000060 /* font.tmp */,
 				A10000000000000000000062 /* OFL.txt */,
 				A10000000000000000000064 /* PrivacyInfo.xcprivacy */,
+				A10000000000000000000066 /* LICENSE-lime.txt */,
 				A10000000000000000000011 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -100,6 +103,7 @@
 				A10000000000000000000061 /* font.tmp in Resources */,
 				A10000000000000000000063 /* OFL.txt in Resources */,
 				A10000000000000000000065 /* PrivacyInfo.xcprivacy in Resources */,
+				A10000000000000000000067 /* LICENSE-lime.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
