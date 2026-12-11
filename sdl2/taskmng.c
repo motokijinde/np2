@@ -189,6 +189,13 @@ void taskmng_rol(void) {
 			}
 			break;
 
+#if defined(__IPHONEOS__)
+		case SDL_APP_DIDENTERFOREGROUND:
+			/* 前に戻ったときも描き直す（裏にいる間に向きが変わると、大きさの知らせは裏で来て、描いても画面に出ないので） */
+			scrndraw_redraw();
+			break;
+#endif
+
 		case SDL_QUIT:
 			task_avail = FALSE;
 			break;
