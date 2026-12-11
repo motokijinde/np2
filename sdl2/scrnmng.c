@@ -10,9 +10,17 @@
 #include	<math.h>
 #if defined(__IPHONEOS__)
 #include	"vpad.h"
+#include	"winmng.h"
 #endif
 
 static SDL_Window *s_sdlWindow;
+#if defined(__IPHONEOS__)
+static SDL_Rect s_pict = {0, 0, 640, 400};		/* PC-98 の画面を描く場所（論理座標） */
+#define	PICTDST		(&s_pict)
+static void fitlogical(void);
+#else
+#define	PICTDST		NULL
+#endif
 static SDL_Renderer *s_renderer;
 static SDL_Texture *s_texture;
 static SDL_Surface *s_surface;
@@ -114,6 +122,9 @@ BRESULT scrnmng_create(int width, int height) {
 		fprintf(stderr, "Error: SDL_Init: %s\n", SDL_GetError());
 		return(FAILURE);
 	}
+#if defined(__IPHONEOS__)
+	winmng_setportrait(np2oscfg.PORTRAIT);		/* iPhone の向き（作る前に決めておく） */
+#endif
 	s_sdlWindow = SDL_CreateWindow(app_name, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
 									width * winscale(), height * winscale(), SDL_WINDOW_ALLOW_HIGHDPI);
 	s_renderer = SDL_CreateRenderer(s_sdlWindow, -1, 0);
@@ -320,8 +331,11 @@ const UINT8		*a;
 	SDL_UnlockSurface(surface);
 
 	SDL_UpdateTexture(s_texture, NULL, surface->pixels, surface->pitch);
+#if defined(__IPHONEOS__)
+	fitlogical();
+#endif
 	SDL_RenderClear(s_renderer);
-	SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);	/* メニューの表示中は、走査線と同じく Smooth もかけない（文字をくっきり見せる） */
+	SDL_RenderCopy(s_renderer, s_texture, NULL, PICTDST);	/* メニューの表示中は、走査線と同じく Smooth もかけない（文字をくっきり見せる） */
 	SDL_RenderPresent(s_renderer);
 }
 
@@ -341,6 +355,62 @@ void scrnmng_setwinscale(void) {
 	SDL_SetWindowPosition(s_sdlWindow, SDL_WINDOWPOS_CENTERED_DISPLAY(SDL_GetWindowDisplayIndex(s_sdlWindow)),
 									SDL_WINDOWPOS_CENTERED_DISPLAY(SDL_GetWindowDisplayIndex(s_sdlWindow)));
 }
+
+#if defined(__IPHONEOS__)
+// 論理画面の大きさと、PC-98 の画面を描く場所を、ウインドウの形に合わせる
+// ・ふつうは 640x400 で、SDL が縦横比を保って真ん中に出す
+// ・縦向きのように 16:10 より十分に縦長なら、論理画面を縦に伸ばして PC-98 の画面を上に寄せ、
+//   下の空いたところに画面のボタンやキーボードを置けるようにする（上は時刻の帯などの安全領域をよける）
+// ・iPad のウインドウ表示では、左上のウインドウのボタンに重ならないよう、PC-98 の画面をその分下げる
+static void fitlogical(void) {
+
+	int		ww, wh;
+	int		lw, lh;
+	int		cw, ch;
+	int		h, top;
+	float	ctrl;
+
+	lw = scrnmng.width;
+	lh = scrnmng.height;
+	top = 0;
+	SDL_GetWindowSize(s_sdlWindow, &ww, &wh);			/* ポイント */
+	if ((ww > 0) && (wh > 0)) {
+		ctrl = winmng_controlsinset(s_sdlWindow);		/* ウインドウのボタンの分 */
+		if ((wh * lw) > (ww * lh)) {
+			h = (lw * wh) / ww;
+			top = (int)((((winmng_topinset(s_sdlWindow) + ctrl) * lw) / ww) + 0.99f);	/* 時刻の帯とウインドウのボタンの下 */
+			if (h >= (lh + top + VPAD_BELOWMIN)) {
+				lh = h;
+				ctrl = 0;		/* もうよけている */
+			}
+			else {
+				top = 0;		/* 少しだけ縦長なら、いままでどおり真ん中に出す */
+			}
+		}
+		if ((ctrl > 0) && (wh > ctrl)) {
+			/* 論理画面を上に伸ばして、PC-98 の画面の上の端がウインドウのボタンより下に来るようにする
+			 * （幅で大きさが決まるときは ctrl * lw / ww、高さで決まるときは伸ばした分だけ縮むので ctrl * lh / (wh - ctrl)。
+			 *   どちらで決まっても足りるよう、大きいほうにする） */
+			top = (int)(max((ctrl * lw) / ww, (ctrl * lh) / (wh - ctrl)) + 0.99f);
+			lh += top;
+		}
+	}
+	SDL_RenderGetLogicalSize(s_renderer, &cw, &ch);
+	if ((cw != lw) || (ch != lh)) {
+		SDL_RenderSetLogicalSize(s_renderer, lw, lh);
+	}
+	s_pict.x = 0;
+	s_pict.y = top;
+	s_pict.w = scrnmng.width;
+	s_pict.h = scrnmng.height;
+}
+
+// PC-98 の画面を描いている場所（論理座標）
+void scrnmng_getpicture(SDL_Rect *rect) {
+
+	*rect = s_pict;
+}
+#endif
 
 // 縦横比を保って拡大したときの、画面の大きさ（実ピクセル）
 static BRESULT getviewsize(int *vw, int *vh) {
@@ -375,8 +445,12 @@ static void drawpicture(void) {
 	int		vw, vh;
 	int		pw, ph;
 
+#if defined(__IPHONEOS__)
+	fitlogical();
+#endif
+
 	if ((!np2oscfg.SMOOTH) || (getviewsize(&vw, &vh) != SUCCESS)) {
-		SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);
+		SDL_RenderCopy(s_renderer, s_texture, NULL, PICTDST);
 		return;
 	}
 	pw = scrnmng.width * max(1, vw / scrnmng.width);
@@ -387,7 +461,7 @@ static void drawpicture(void) {
 		ph = scrnmng.height * max(1, vh / scrnmng.height);
 	}
 	if ((pw == vw) && (ph == vh)) {
-		SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);	/* ちょうど整数倍なら、ドットのままでよい */
+		SDL_RenderCopy(s_renderer, s_texture, NULL, PICTDST);	/* ちょうど整数倍なら、ドットのままでよい */
 		return;
 	}
 	if ((s_prescale == NULL) || (s_prew != pw) || (s_preh != ph)) {
@@ -397,7 +471,7 @@ static void drawpicture(void) {
 		s_prescale = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_ARGB8888,
 										SDL_TEXTUREACCESS_TARGET, pw, ph);
 		if (s_prescale == NULL) {
-			SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);
+			SDL_RenderCopy(s_renderer, s_texture, NULL, PICTDST);
 			return;
 		}
 		SDL_SetTextureScaleMode(s_prescale, SDL_ScaleModeLinear);
@@ -407,7 +481,7 @@ static void drawpicture(void) {
 	SDL_SetRenderTarget(s_renderer, s_prescale);
 	SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);		/* ドットのまま整数倍に */
 	SDL_SetRenderTarget(s_renderer, NULL);
-	SDL_RenderCopy(s_renderer, s_prescale, NULL, NULL);		/* 端数だけなめらかに */
+	SDL_RenderCopy(s_renderer, s_prescale, NULL, PICTDST);		/* 端数だけなめらかに */
 }
 
 // 走査線の暗さの積分（1 ラインの中で、上 1/4 がいちばん明るく、下 3/4 がいちばん暗い波）
@@ -455,7 +529,7 @@ static void drawscanline(void) {
 		s_scanlineh = vh;
 		s_scanlinepct = pct;
 	}
-	SDL_RenderCopy(s_renderer, s_scanline, NULL, NULL);
+	SDL_RenderCopy(s_renderer, s_scanline, NULL, PICTDST);
 }
 
 void scrnmng_surfunlock(const SCRNSURF *surf) {
@@ -657,8 +731,11 @@ const UINT8		*q;
 	SDL_UnlockSurface(surface);
 
 	SDL_UpdateTexture(s_texture, NULL, surface->pixels, surface->pitch);
+#if defined(__IPHONEOS__)
+	fitlogical();
+#endif
 	SDL_RenderClear(s_renderer);
-	SDL_RenderCopy(s_renderer, s_texture, NULL, NULL);	/* メニューの表示中は、走査線と同じく Smooth もかけない（文字をくっきり見せる） */
+	SDL_RenderCopy(s_renderer, s_texture, NULL, PICTDST);	/* メニューの表示中は、走査線と同じく Smooth もかけない（文字をくっきり見せる） */
 	SDL_RenderPresent(s_renderer);
 }
 

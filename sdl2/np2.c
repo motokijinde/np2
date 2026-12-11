@@ -42,7 +42,7 @@
 						JOYACT_NONE, JOYACT_NONE},
 					/* 左 = ジョイスティック, 右 = マウス */
 					{JOYSTICK_JOY, JOYSTICK_MOUSE},
-					5, 0, 0, 1, 50};
+					5, 0, 0, 1, 50, 0};
 static	UINT		framecnt;
 static	UINT		waitcnt;
 static	UINT		framemax = 1;

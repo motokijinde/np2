@@ -369,6 +369,7 @@ static const INITBL iniitem[] = {
 	{"s_smooth", INITYPE_BOOL,		&np2oscfg.SMOOTH,		0},
 	{"s_wscale", INITYPE_UINT8,		&np2oscfg.WINSCALE,		0},
 	{"s_scnpct", INITYPE_UINT8,		&np2oscfg.SCANPCT,		0},
+	{"s_portrt", INITYPE_BOOL,		&np2oscfg.PORTRAIT,		0},
 };
 
 #define	INIITEMS	(sizeof(iniitem) / sizeof(INITBL))

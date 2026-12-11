@@ -42,6 +42,7 @@ BRESULT scrnmng_create(int width, int height);
 void scrnmng_destroy(void);
 #if defined(__IPHONEOS__)
 void scrnmng_redrawvpad(void);
+void scrnmng_getpicture(SDL_Rect *rect);
 #endif
 
 

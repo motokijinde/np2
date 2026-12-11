@@ -17,6 +17,10 @@ int SDL_main(int argc, char *argv[])
 	/* ホームバーを目立たなくし、画面の下の端のタッチがシステムのジェスチャーに取られにくくする */
 	SDL_SetHint(SDL_HINT_IOS_HIDE_HOME_INDICATOR, "2");
 
+	/* 横向きも縦向きも使う（SDL はウインドウが横長だと横向きだけにするので、はっきり頼む）
+	 * iPhone は設定の「Landscape only」で決め直す（winmng_setportrait） */
+	SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight Portrait PortraitUpsideDown");
+
 	NSString *current = [DocumentsDirPath stringByAppendingString:@"/"];
 	file_setcd([current UTF8String]);
 

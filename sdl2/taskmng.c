@@ -35,6 +35,20 @@ void taskmng_exit(void) {
 	task_avail = FALSE;
 }
 
+#if defined(__IPHONEOS__)
+/* メニューの座標（iPad の縦向きなどで PC-98 の画面を上に寄せているときは、その分ずらす） */
+static int menuy(int y) {
+
+	SDL_Rect	rect;
+
+	scrnmng_getpicture(&rect);
+	return(y - rect.y);
+}
+#define	MENUY(y)	menuy(y)
+#else
+#define	MENUY(y)	(y)
+#endif
+
 void taskmng_rol(void) {
 
 	SDL_Event	e;
@@ -65,7 +79,7 @@ void taskmng_rol(void) {
 				mousemng_motion(e.motion.xrel, e.motion.yrel);
 			}
 			else {
-				menubase_moving(e.motion.x, e.motion.y, 0);
+				menubase_moving(e.motion.x, MENUY(e.motion.y), 0);
 			}
 			break;
 
@@ -93,7 +107,7 @@ void taskmng_rol(void) {
 				case SDL_BUTTON_LEFT:
 					if (menuvram != NULL)
 					{
-						menubase_moving(e.button.x, e.button.y, 2);
+						menubase_moving(e.button.x, MENUY(e.button.y), 2);
 					}
 					else
 					{
@@ -104,7 +118,7 @@ void taskmng_rol(void) {
 				case SDL_BUTTON_RIGHT:
 					if (menuvram == NULL)
 					{
-						sysmenu_menuopen(0, e.button.x, e.button.y);
+						sysmenu_menuopen(0, e.button.x, MENUY(e.button.y));
 					}
 					break;
 			}
@@ -124,7 +138,7 @@ void taskmng_rol(void) {
 				case SDL_BUTTON_LEFT:
 					if (menuvram != NULL)
 					{
-						menubase_moving(e.button.x, e.button.y, 1);
+						menubase_moving(e.button.x, MENUY(e.button.y), 1);
 					}
 					break;
 

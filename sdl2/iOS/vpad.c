@@ -1,7 +1,7 @@
 /*
  * iOS のタッチ操作（画面に重ねるスティックとボタン）
  *
- * ・右上に並べた 3 つのボタン（マウス・ゲームパッド・キーボードの絵）で操作のしかたを選ぶ。選んでいるボタンは明るくする
+ * ・右上（縦長のときは右下）に並べた 3 つのボタン（マウス・ゲームパッド・キーボードの絵）で操作のしかたを選ぶ。選んでいるボタンは明るくする
  * ・マウスのとき
  *   画面の左半分をさわると、さわったところにスティックが出る（ぷにこん方式）
  *   上のボタンの並び（TOP_BAND より上）ではスティックを出さない
@@ -12,10 +12,12 @@
  *   十字キーは、さわった指の中心からの向きで上下左右（ななめも）を押す。指をすべらせると向きが変わる
  *   どのボタンも、つないだゲームパッドと同じく Gamepad Option の割り当てで動く（joymng_vpadbutton）
  * ・キーボードのとき
- *   PC-98 の画面の下のほうにキーボードを透けて重ねる（vkbd.m）。3 つのボタンだけを出し、スティックもマウスも使わない
- * ・左上にメニュー
+ *   PC-98 の画面の下のほうにキーボードを透けて重ねる（vkbd.m）。メニューと 3 つのボタンだけを出し、スティックもマウスも使わない
+ * ・左上（縦長のときは左下）にメニュー
  * np2 のメニューを開いている間は、表示も操作もしない
  * 位置はすべて PC-98 の画面（論理座標）で、640x400 のときの値を基準にする
+ * 縦向きのように縦長のときは、上に PC-98 の画面、いちばん下にメニューと切りかえボタン、その間の真ん中にコントローラーを置く
+ * （並びと数は 640x400 のときのまま。小さい画面では指で押せるよう、横向きのときの大きさまで大きくする）
  */
 
 #include	"compiler.h"
@@ -27,6 +29,8 @@
 #include	"vpad.h"
 #include	"vkbd.h"
 #include	"vicon.h"
+#include	"scrnmng.h"
+#include	"winmng.h"
 
 enum {
 	BTN_A = 0,			/* ここから BTN_START までがコントローラーのボタン */
@@ -55,7 +59,10 @@ enum {
 	BASE_HEIGHT		= 400,
 	STICK_RADIUS	= 50,		/* スティックを一番倒したときの指の距離 */
 	KNOB_RADIUS		= 22,
-	TOP_BAND		= 60,		/* これより上ではスティックを出さない（上のボタンを押しやすくする） */
+	TOP_BAND		= VPAD_BANDH,	/* これより上ではスティックを出さない（上のボタンを押しやすくする） */
+	PAD_TOP			= 176,		/* コントローラーのボタンの並びの上の端（LB・RB） */
+	PAD_BOTTOM		= 388,		/* コントローラーのボタンの並びの下の端（BACK・START） */
+	PAD_MIDX		= 510,		/* 縦長で大きくするとき、BACK・START を広げる基準の横の位置 */
 	REDRAW_INTERVAL	= 16,		/* スティックを動かしたときに描き直す間隔（ミリ秒） */
 	TAP_TIME		= 200,		/* これより短くさわって離したらタップ（ミリ秒） */
 	CLICK_TIME		= 80,		/* タップしたときにマウスの左ボタンを押しておく長さ（ミリ秒） */
@@ -73,6 +80,9 @@ enum {
 #define	SMALL_RADIUS	20		/* これより小さいボタンを「小さいボタン」とする */
 #define	STICK_POINTS	80.0f	/* マウスの速さの基準にするスティックの半径（画面のポイント。iPad Air 2 での大きさ） */
 #define	PUNI_MAX		3.0f	/* スティックを引っぱれる長さ（半径の何倍か）。マウスの速さもこの倍まで上がる */
+#define	BAND_POINTS		22.0f	/* 縦長のとき、下のボタンの半径をこれ（画面のポイント）より小さくしない */
+#define	PAD_POINTS		30.0f	/* 縦長のとき、A・B・X・Y の半径をこれ（画面のポイント）まで大きくする */
+#define	PAD_KMAX		1.9f	/* 縦長のとき、コントローラーを大きくする倍率の上限（左右のボタンがぶつからない） */
 
 typedef struct {
 	int			x;
@@ -166,11 +176,128 @@ static BOOL tological(float nx, float ny, float *x, float *y) {
 	return(TRUE);
 }
 
+/* 縦長のときの並び（論理座標）
+ * top・bottom はコントローラーとキーボードを置く場所（PC-98 の画面の下の端から、下のボタンの並びの上の端まで）
+ * padk・bandk は、コントローラーと下のボタンを大きくする倍率（小さい画面でも指で押せる大きさにする。並びと数は変えない）
+ * 縦長でなければ FALSE */
+static BOOL getportrait(float *top, float *bottom, float *padk, float *bandk) {
+
+	SDL_Rect	pict;
+	SDL_Window	*win;
+	int			lw, lh;
+	int			ww, wh;
+	float		scale;
+	float		inset;
+	float		pt;
+	float		land;
+	float		k;
+
+	*padk = 1;
+	*bandk = 1;
+	if (!getscale(&lw, &lh, &scale)) {
+		return(FALSE);
+	}
+	scrnmng_getpicture(&pict);
+	*top = (float)(pict.y + pict.h);
+	if (((float)lh - *top) < VPAD_BELOWMIN) {
+		return(FALSE);
+	}
+	inset = 0;
+	pt = 1;
+	land = 1;
+	win = SDL_RenderGetWindow(s_renderer);
+	if (win != NULL) {
+		SDL_GetWindowSize(win, &ww, &wh);
+		if (ww > 0) {
+			inset = winmng_bottominset(win) * lw / ww;		/* ホームバーの分 */
+			pt = (float)ww / lw;							/* 論理座標 1 あたりのポイント */
+			land = min((float)wh / BASE_WIDTH, (float)ww / BASE_HEIGHT);	/* 横向きにしたときの、論理座標 1 あたりのポイント */
+		}
+	}
+	*bandk = max(1.0f, BAND_POINTS / (s_btn[BTN_MENU].r * scale * pt));
+	*bottom = (float)lh - inset - (TOP_BAND * scale * *bandk);
+	k = min(PAD_KMAX, PAD_POINTS / (s_btn[BTN_A].r * scale * pt));
+	k = min(k, land / (scale * pt));									/* 横向きのときより大きくしない */
+	k = min(k, (*bottom - *top) / ((PAD_BOTTOM - PAD_TOP) * scale));	/* 置く場所に入りきる大きさまで */
+	*padk = max(1.0f, k);
+	return(TRUE);
+}
+
+BOOL vpad_getarea(float *top, float *bottom) {
+
+	float	padk, bandk;
+
+	return(getportrait(top, bottom, &padk, &bandk));
+}
+
+/* 640x400 を基準にした位置を、論理座標にする（band なら下のボタンの並び）
+ * 縦長のときは大きくするので、左のものは左の端、右のものは右の端を基準に広げる
+ * 真ん中のもの（BACK・START）は、右のボタンのかたまりにぶつからないよう PAD_MIDX を基準に広げる */
+static void basepos(float bx, float by, BOOL band, float *x, float *y, float *k) {
+
+	int		lw, lh;
+	float	scale;
+	float	top, bottom;
+	float	padk, bandk;
+	SDL_Rect	pict;
+
+	*x = 0;
+	*y = 0;
+	*k = 1;
+	if (!getscale(&lw, &lh, &scale)) {
+		return;
+	}
+	if (!getportrait(&top, &bottom, &padk, &bandk)) {
+		/* PC-98 の画面に重ねる（ウインドウのボタンをよけて下げているときは、その分下げる） */
+		scrnmng_getpicture(&pict);
+		*x = pict.x + (bx * pict.w / BASE_WIDTH);
+		*y = pict.y + (by * pict.h / BASE_HEIGHT);
+		return;
+	}
+	*k = (band) ? bandk : padk;
+	if (bx < (BASE_WIDTH / 4)) {
+		bx = bx * *k;
+	}
+	else if (bx > (BASE_WIDTH * 3 / 4)) {
+		bx = BASE_WIDTH - ((BASE_WIDTH - bx) * *k);
+	}
+	else {
+		bx = PAD_MIDX + ((bx - PAD_MIDX) * *k);
+	}
+	*x = bx * lw / BASE_WIDTH;
+	if (band) {
+		*y = bottom + (by * scale * *k);		/* いちばん下 */
+	}
+	else {
+		/* PC-98 の画面と下のボタンの並びの間の真ん中に置く */
+		*y = top + (((bottom - top) - ((PAD_BOTTOM - PAD_TOP) * scale * *k)) / 2) + ((by - PAD_TOP) * scale * *k);
+	}
+}
+
+/* スティックを出してよい高さか（メニューと切りかえボタンの並びでは出さない。縦長のときは並びが下にある） */
+static BOOL stickarea(float y) {
+
+	int		lw, lh;
+	float	scale;
+	float	top, bottom;
+	SDL_Rect	pict;
+
+	if (!getscale(&lw, &lh, &scale)) {
+		return(FALSE);
+	}
+	if (!vpad_getarea(&top, &bottom)) {
+		scrnmng_getpicture(&pict);
+		return(y >= (pict.y + ((float)TOP_BAND * pict.h / BASE_HEIGHT)));
+	}
+	return(y < bottom);		/* 下のボタンの並びより上 */
+}
+
 /* ボタンの中心と半径（論理座標） */
 static void btnpos(int i, float *x, float *y, float *r) {
 
 	int		lw, lh;
 	float	scale;
+	float	k;
 
 	if (!getscale(&lw, &lh, &scale)) {
 		*x = 0;
@@ -178,9 +305,8 @@ static void btnpos(int i, float *x, float *y, float *r) {
 		*r = 0;
 		return;
 	}
-	*x = (float)s_btn[i].x * lw / BASE_WIDTH;
-	*y = (float)s_btn[i].y * lh / BASE_HEIGHT;
-	*r = s_btn[i].r * scale;
+	basepos((float)s_btn[i].x, (float)s_btn[i].y, (i >= BTN_MENU), x, y, &k);
+	*r = s_btn[i].r * scale * k;
 }
 
 /* 右半分の丸を出しているか（短いタップでも右ボタンを押している間は出す） */
@@ -190,12 +316,12 @@ static BOOL rightvisible(void) {
 			((s_righton) || ((SINT32)(s_rclickend - SDL_GetTicks()) > 0)));
 }
 
-/* ボタンを出しているか（キーボードのときは、操作のしかたを選ぶボタンだけ。
+/* ボタンを出しているか（キーボードのときは、メニューと操作のしかたを選ぶボタンだけ。
  * コントローラーのボタンはコントローラーのときだけ） */
 static BOOL btnvisible(int i) {
 
 	if (vkbd_isshown()) {
-		return((i >= BTN_MOUSE) && (i <= BTN_KEYBOARD));
+		return(i >= BTN_MENU);		/* メニューと、操作のしかたを選ぶボタン */
 	}
 	return((s_btn[i].slot < 0) || (s_mode == MODE_PAD));
 }
@@ -279,12 +405,13 @@ static float stickvec(float *vx, float *vy) {
 static BOOL dpadpos(float *cx, float *cy, float *scale) {
 
 	int		lw, lh;
+	float	k;
 
 	if (!getscale(&lw, &lh, scale)) {
 		return(FALSE);
 	}
-	*cx = (float)DPAD_X * lw / BASE_WIDTH;
-	*cy = (float)DPAD_Y * lh / BASE_HEIGHT;
+	basepos((float)DPAD_X, (float)DPAD_Y, FALSE, cx, cy, &k);
+	*scale *= k;
 	return(TRUE);
 }
 
@@ -461,7 +588,7 @@ BOOL vpad_event(const SDL_Event *e) {
 				updatedpad(FALSE);
 			}
 			else if ((s_mode == MODE_MOUSE) && (!s_stickon) && (x < (lw / 2)) &&
-					(y >= ((float)TOP_BAND * lh / BASE_HEIGHT))) {
+					(stickarea(y))) {
 				s_stickon = TRUE;
 				s_stickfinger = e->tfinger.fingerId;
 				s_cx = x;
@@ -472,7 +599,7 @@ BOOL vpad_event(const SDL_Event *e) {
 				s_dirty = TRUE;
 			}
 			else if ((s_mode == MODE_MOUSE) && (!s_righton) && (x >= (lw / 2)) &&
-					(y >= ((float)TOP_BAND * lh / BASE_HEIGHT))) {
+					(stickarea(y))) {
 				s_righton = TRUE;
 				s_rightfinger = e->tfinger.fingerId;
 				s_rclickend = SDL_GetTicks() + CLICK_TIME;
@@ -791,7 +918,7 @@ void vpad_draw(SDL_Renderer *renderer) {
 		if (i == BTN_MENU) {
 			fillcircle(x, y, r, (UINT8)((s_btndown[i]) ? 120 : 50));
 			SDL_SetRenderDrawColor(s_renderer, 255, 255, 255, 190);
-			drawmenuicon(x, y, scale);
+			drawmenuicon(x, y, r / s_btn[BTN_MENU].r);
 		}
 		else {
 			/* 操作のしかたを選ぶボタン（選んでいるものを明るくする） */

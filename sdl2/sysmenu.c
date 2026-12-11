@@ -32,6 +32,9 @@
 #include	"dosio.h"
 #include	"newdiskdlg.h"
 #endif
+#if defined(__IPHONEOS__)
+#include	"winmng.h"
+#endif
 
 
 static void sys_cmd(MENUID id) {
@@ -162,6 +165,14 @@ static void sys_cmd(MENUID id) {
 			scrndraw_redraw();
 			update |= SYS_UPDATECFG;
 			break;
+
+#if defined(__IPHONEOS__)
+		case MID_LANDONLY:
+			np2oscfg.PORTRAIT ^= 1;
+			winmng_setportrait(np2oscfg.PORTRAIT);
+			update |= SYS_UPDATECFG;
+			break;
+#endif
 
 		case MID_DISPSYNC:
 			np2cfg.DISPSYNC ^= 1;
@@ -529,6 +540,12 @@ BRESULT sysmenu_create(void) {
 	if (menusys_create(s_main, sys_cmd, MICON_NP2, str_np2)) {
 		goto smcre_err;
 	}
+#if defined(__IPHONEOS__)
+	if (!winmng_isphone()) {
+		menusys_sethide(MID_LANDONLY, TRUE);
+		menusys_sethide(MID_LANDSEP, TRUE);
+	}
+#endif
 	return(SUCCESS);
 
 smcre_err:
@@ -550,6 +567,9 @@ BRESULT sysmenu_menuopen(UINT menutype, int x, int y) {
 	menusys_setcheck(MID_FULLSCREEN, scrnmng_isfullscreen());
 	menusys_setcheck(MID_WINX1, (np2oscfg.WINSCALE < 2));
 	menusys_setcheck(MID_WINX2, (np2oscfg.WINSCALE >= 2));
+#if defined(__IPHONEOS__)
+	menusys_setcheck(MID_LANDONLY, (!np2oscfg.PORTRAIT));
+#endif
 	menusys_setcheck(MID_DISPSYNC, (np2cfg.DISPSYNC & 1));
 	menusys_setcheck(MID_RASTER, (np2cfg.RASTER & 1));
 	menusys_setcheck(MID_NOWAIT, (np2oscfg.NOWAIT & 1));

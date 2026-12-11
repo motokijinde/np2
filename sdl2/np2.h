@@ -13,6 +13,7 @@ typedef struct {
 	UINT8	SMOOTH;			/* 拡大したときになめらかにする */
 	UINT8	WINSCALE;		/* ウインドウの倍率 1〜2 */
 	UINT8	SCANPCT;		/* 走査線の濃さ 0〜100 */
+	UINT8	PORTRAIT;		/* iPhone で縦向きにも回す（0 なら横向きだけ） */
 } NP2OSCFG;
 
 

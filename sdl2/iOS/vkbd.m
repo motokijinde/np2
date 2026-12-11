@@ -13,6 +13,7 @@
 #include	"SDL_syswm.h"
 #include	"keystat.h"
 #include	"vkbd.h"
+#include	"vpad.h"
 
 enum {
 	KC_STOP		= 0x60,
@@ -30,6 +31,8 @@ enum {
 #define	ROW_H		0.9f		/* ほかの段の高さ */
 #define	KBD_UNITH	(ROW0_H + (ROW_H * 5))
 #define	KEY_GAP		0.08f		/* キーとキーのすき間 */
+#define	KBD_VMAX	1.6f		/* 縦長で下が空いているとき、キーを縦に伸ばす倍率の上限 */
+#define	KEY_POINTS	40.0f		/* 縦に伸ばすときは、ふつうの段の高さをこれ（画面のポイント）まで */
 #define	MAX_FINGER	10
 
 typedef struct {
@@ -55,6 +58,12 @@ static const VKEY s_keys[] = {
 	{10.0f, 0, 1.0f, 1, 0x69, "f･8", NULL},
 	{11.0f, 0, 1.0f, 1, 0x6a, "f･9", NULL},
 	{12.0f, 0, 1.0f, 1, 0x6b, "f･10", NULL},
+	/* vf･1〜vf･5 は f･10 の右に。vf･3〜vf･5 は、右の INS・HOME・R.UP や ← ↓ → と同じ 3 列にそろえる */
+	{13.25f, 0, 1.0f, 1, 0x52, "vf･1", NULL},
+	{14.25f, 0, 1.0f, 1, 0x53, "vf･2", NULL},
+	{15.25f, 0, 1.0f, 1, 0x54, "vf･3", NULL},
+	{16.25f, 0, 1.0f, 1, 0x55, "vf･4", NULL},
+	{17.25f, 0, 1.0f, 1, 0x56, "vf･5", NULL},
 
 	{ 0.0f, 1, 1.0f, 1, 0x00, "ESC", NULL},
 	{ 1.0f, 1, 1.0f, 1, 0x01, "1", "!"},
@@ -122,12 +131,13 @@ static const VKEY s_keys[] = {
 	{ 5.5f, 5, 6.0f, 1, 0x34, "", NULL},
 	{11.5f, 5, 1.5f, 1, 0x35, "XFER", NULL},
 
-	{15.25f, 0, 1.0f, 1, 0x3e, "HOME", NULL},
-	{16.25f, 0, 1.0f, 1, 0x3f, "HELP", NULL},
-	{15.25f, 1, 1.0f, 1, 0x36, "R.UP", NULL},
-	{16.25f, 1, 1.0f, 1, 0x37, "R.DN", NULL},
-	{15.25f, 2, 1.0f, 1, 0x38, "INS", NULL},
-	{16.25f, 2, 1.0f, 1, 0x39, "DEL", NULL},
+	/* HOME〜DEL は、下の ← ↓ → と同じ 3 列に 2 段で並べる（Windows のキーボードの Insert・Home・PageUp と同じ形） */
+	{15.25f, 1, 1.0f, 1, 0x38, "INS", NULL},
+	{16.25f, 1, 1.0f, 1, 0x3e, "HOME", NULL},
+	{17.25f, 1, 1.0f, 1, 0x36, "R.UP", NULL},
+	{15.25f, 2, 1.0f, 1, 0x39, "DEL", NULL},
+	{16.25f, 2, 1.0f, 1, 0x3f, "HELP", NULL},
+	{17.25f, 2, 1.0f, 1, 0x37, "R.DN", NULL},
 	{16.25f, 4, 1.0f, 1, 0x3a, "↑", NULL},
 	{15.25f, 5, 1.0f, 1, 0x3b, "←", NULL},
 	{16.25f, 5, 1.0f, 1, 0x3d, "↓", NULL},
@@ -144,6 +154,7 @@ static SDL_Renderer	*s_texrenderer = NULL;
 static int			s_texw = 0;
 static int			s_texh = 0;
 static float		s_lift = 0;					/* 画面の下の端から持ち上げる高さ（論理座標） */
+static float		s_pt = 1;					/* 論理座標 1 あたりの画面のポイント */
 
 static BOOL ismodifier(UINT8 code) {
 
@@ -155,13 +166,24 @@ static BOOL islock(UINT8 code) {
 	return((code == KC_CAPS) || (code == KC_KANA));
 }
 
-/* キーボードの位置と大きさ（論理座標。PC-98 の画面の下のほうに重ねる） */
+/* キーボードの位置と大きさ（論理座標。PC-98 の画面の下のほうに重ねる。縦長のときは PC-98 の画面の下に置く） */
 static void kbdrect(int lw, int lh, float *x, float *y, float *w, float *h) {
+
+	float		top, bottom;
+	float		k;
 
 	*w = (float)lw;
 	*h = (*w * KBD_UNITH) / KBD_UNITW;
 	*x = 0;
 	*y = (float)lh - *h - s_lift;
+	if (vpad_getarea(&top, &bottom)) {
+		/* 縦長のときは、空いている高さを使ってキーを縦に伸ばし（横幅はもう広げられないので）、
+		 * PC-98 の画面と下のボタンの並びの間の真ん中に置く */
+		k = min(KBD_VMAX, KEY_POINTS / ((*w * ROW_H / KBD_UNITW) * s_pt));	/* 小さい画面ほど伸ばす */
+		k = min(k, ((bottom - top) * 0.9f) / *h);							/* 空いている高さに入るまで */
+		*h *= max(1.0f, k);
+		*y = max(top, top + ((bottom - top - *h) / 2));
+	}
 }
 
 /* iPhone の下の端（ホームバーと丸い角）に下の段がかからないように、持ち上げる高さ（論理座標）
@@ -195,6 +217,23 @@ static float getlift(SDL_Renderer *renderer, int lw, int lh) {
 	return(max(0.0f, inset - gap) / scale);
 }
 
+/* 論理座標 1 あたりの画面のポイント */
+static float getpoints(SDL_Renderer *renderer, int lw, int lh) {
+
+	SDL_Window		*win;
+	int				ww, wh;
+
+	win = SDL_RenderGetWindow(renderer);
+	if (win == NULL) {
+		return(1);
+	}
+	SDL_GetWindowSize(win, &ww, &wh);
+	if ((ww <= 0) || (wh <= 0)) {
+		return(1);
+	}
+	return(min((float)ww / lw, (float)wh / lh));
+}
+
 /* キーの位置（キー 1 個分を 1 とする単位） */
 static void keyunitrect(const VKEY *k, float *x, float *y, float *w, float *h) {
 
@@ -210,7 +249,7 @@ static SDL_Texture *maketexture(SDL_Renderer *renderer, int w, int h, BOOL press
 	CGColorSpaceRef	rgb;
 	CGContextRef	ctx;
 	SDL_Texture		*tex;
-	float			u;
+	float			u, v;
 	int				i;
 	float			x, y, kw, kh;
 	CGRect			r;
@@ -233,7 +272,8 @@ static SDL_Texture *maketexture(SDL_Renderer *renderer, int w, int h, BOOL press
 	CGContextScaleCTM(ctx, 1, -1);
 	UIGraphicsPushContext(ctx);
 
-	u = (float)w / KBD_UNITW;
+	u = (float)w / KBD_UNITW;		/* 横のキー 1 個分 */
+	v = (float)h / KBD_UNITH;		/* 縦のキー 1 個分（縦に伸ばしたときは u より大きい） */
 	para = [[NSMutableParagraphStyle alloc] init];
 	para.alignment = NSTextAlignmentCenter;
 	/* 白っぽい画面の上でも読めるように、白い文字のまわりに黒いかげを付ける */
@@ -243,8 +283,8 @@ static SDL_Texture *maketexture(SDL_Renderer *renderer, int w, int h, BOOL press
 	shadow.shadowBlurRadius = u * 0.06f;
 	for (i=0; i<KEY_COUNT; i++) {
 		keyunitrect(&s_keys[i], &x, &y, &kw, &kh);
-		r = CGRectMake((x + (KEY_GAP / 2)) * u, (y + (KEY_GAP / 2)) * u,
-						(kw - KEY_GAP) * u, (kh - KEY_GAP) * u);
+		r = CGRectMake((x + (KEY_GAP / 2)) * u, (y * v) + ((KEY_GAP / 2) * u),
+						(kw - KEY_GAP) * u, (kh * v) - (KEY_GAP * u));
 		path = [UIBezierPath bezierPathWithRoundedRect:r cornerRadius:u * 0.15f];
 		[[UIColor colorWithWhite:(pressed ? 1.0f : 0.1f) alpha:(pressed ? 0.6f : 0.55f)] setFill];
 		[path fill];
@@ -445,7 +485,7 @@ BOOL vkbd_touch(Uint32 type, SDL_FingerID finger, float x, float y, int lw, int 
 	}
 	u = kw / KBD_UNITW;
 	ux = (x - kx) / u;
-	uy = (y - ky) / u;
+	uy = (y - ky) / (kh / KBD_UNITH);
 	key = -1;
 	for (i=0; i<KEY_COUNT; i++) {
 		keyunitrect(&s_keys[i], &rx, &ry, &rw, &rh);
@@ -480,9 +520,9 @@ BOOL vkbd_touch(Uint32 type, SDL_FingerID finger, float x, float y, int lw, int 
 void vkbd_draw(SDL_Renderer *renderer, int lw, int lh) {
 
 	float		kx, ky, kw, kh;
-	float		u;
+	float		u, v;
 	float		x, y, w, h;
-	float		sx;
+	float		sx, sy;
 	int			i;
 	BOOL		lit;
 	SDL_Rect	src;
@@ -492,6 +532,7 @@ void vkbd_draw(SDL_Renderer *renderer, int lw, int lh) {
 		return;
 	}
 	s_lift = getlift(renderer, lw, lh);
+	s_pt = getpoints(renderer, lw, lh);
 	kbdrect(lw, lh, &kx, &ky, &kw, &kh);
 	if (!preparetexture(renderer, kw, kh)) {
 		return;
@@ -504,7 +545,9 @@ void vkbd_draw(SDL_Renderer *renderer, int lw, int lh) {
 
 	/* 押しているキーと、オンになっているキーだけ、押したときの絵を重ねる */
 	u = kw / KBD_UNITW;
+	v = kh / KBD_UNITH;
 	sx = (float)s_texw / kw;
+	sy = (float)s_texh / kh;
 	for (i=0; i<KEY_COUNT; i++) {
 		lit = iskeydown(i) || s_on[s_keys[i].code];
 		if (!lit) {
@@ -512,13 +555,13 @@ void vkbd_draw(SDL_Renderer *renderer, int lw, int lh) {
 		}
 		keyunitrect(&s_keys[i], &x, &y, &w, &h);
 		src.x = (int)(x * u * sx);
-		src.y = (int)(y * u * sx);
+		src.y = (int)(y * v * sy);
 		src.w = (int)((x + w) * u * sx) - src.x;
-		src.h = (int)((y + h) * u * sx) - src.y;
+		src.h = (int)((y + h) * v * sy) - src.y;
 		dst.x = kx + (src.x / sx);
-		dst.y = ky + (src.y / sx);
+		dst.y = ky + (src.y / sy);
 		dst.w = src.w / sx;
-		dst.h = src.h / sx;
+		dst.h = src.h / sy;
 		SDL_RenderCopyF(renderer, s_tex[1], &src, &dst);
 	}
 }

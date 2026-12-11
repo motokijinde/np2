@@ -18,7 +18,8 @@ SRCS := $(filter-out \
 	$(ROOT)/sdl2/iOS/main.m \
 	$(ROOT)/sdl2/iOS/vpad.c \
 	$(ROOT)/sdl2/iOS/vkbd.m \
-	$(ROOT)/sdl2/iOS/vicon.m
+	$(ROOT)/sdl2/iOS/vicon.m \
+	$(ROOT)/sdl2/iOS/winmng.m
 
 MIN_IOS := 15.0
 BUNDLE_ID ?= com.yourcompany.np2sdl2
